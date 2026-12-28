@@ -118,7 +118,7 @@ The look is called Am Seil: one rope, one slope and one colour at a time. One pe
 | Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer |
 | Sharing | A square picture with rides and altitude, without any answers |
 
-- **Phones first:** the person, question, answer line and clock stay in the upper half, above the keyboard.
+- **Phones first:** the person, question, answer line and clock stay in the upper half, above the keyboard. They do not move when the keyboard opens, closes or comes back, and a tap anywhere brings the keyboard back.
 - **Wide screens:** in landscape from 760px, the text moves to the lower right and the ride to the left.
 
 The playable game covers one fixed round. It still keeps the answer list in the browser, saves nothing and shares only the picture, so R2, R3, R8 and R10 to R14 are open.
@@ -133,7 +133,7 @@ The POC is a mobile website with 14 requirements. If time runs short, drop R8 an
 | R2 | One round a day, the same for everyone | It changes at 6:00 Vienna time, and nobody can play it twice on one device |
 | R3 | 30 seconds per question after 3 seconds to read, timed by the server | Changing the phone’s clock has no effect on the time or the speed bonus |
 | R4 | Free text answers, with retries until time is up | The first accepted answer counts and ends the question |
-| R5 | „Meinst du …?“ for typos | The clock keeps running, the text field locks and no metres are shown |
+| R5 | „Meinst du …?“ for typos | The clock keeps running, the text field locks, the phone keyboard stays open and no metres are shown |
 | R6 | Feedback after each answer | Level, metres gained, the part earned by speed and the new altitude are visible |
 | R7 | Result screen | It shows altitude, last summit, metres to the next one and all seven levels |
 | R8 | Answers worth knowing | After finishing, players see three rare answers per question |

@@ -32,23 +32,32 @@
   const percent = left => Math.min(BONUS, Math.max(0, Math.ceil(left))), extra = (level, left) => Math.round(RIDES[level].gain * percent(left) / 100);
 
   /* State */
-  let q = 0, alt = 0, levels = [], names = [], gains = [], phase = 'start', left = SECONDS, ends = 0, ticking = 0, grace = 0, guess = null, picked = -1, hurried = 0;
+  let q = 0, alt = 0, levels = [], names = [], gains = [], phase = 'start', left = SECONDS, ends = 0, ticking = 0, grace = 0, guess = null, asked = 0, picked = -1, hurried = 0;
   const game = $('game'), field = $('field'), finger = matchMedia('(pointer:coarse)'), stage = Weglos.stage($('stage'), a => { if (phase === 'ask' || phase === 'result') $('alt').textContent = metres(a); });
   const heights = () => { let a = 0; return gains.map(g => a = Math.min(TOP, a + g)); };
   const paint = sky => { game.dataset.sky = sky; stage.paint(sky); };
 
   /* Layout: the text decides how much snow is needed, the rope takes the rest.
-     While a phone keyboard is open, only the part above it counts. A framed page can't measure the keyboard, so it is assumed. */
+     On touch screens a question always uses the part above the keyboard, whether the keyboard is open or not, so nothing moves when it opens, closes or comes back.
+     Its height is assumed for the first question and measured from then on. A framed page can't measure it. */
   const place = () => game.classList.contains('wide') ? .24 : .42;
   const spots = () => levels.map((_, i) => game.classList.contains('wide') ? .075 + i * .137 : .087 + i * .1385);
+  const above = new Map(), full = new Map(), vv = window.visualViewport; let laid = '', last = '';
+  function visible(W, H) {
+    full.set(W, Math.max(H, full.get(W) ?? 0)); if (H < full.get(W) * .8) return H; // the browser shrinks the page itself
+    const v = vv ? vv.height * vv.scale : H; if (v < H * .8 && document.activeElement === field) above.set(W, v);
+    return above.get(W) ?? H * (W > H ? .46 : H < 600 ? .47 : .53);
+  }
   function fit(ms = 650) {
-    const W = game.clientWidth, H = game.clientHeight, wide = W >= 760 && W / H > 1.15, typing = phase === 'ask' && finger.matches && document.activeElement === field && !field.readOnly, panel = $('panel');
-    let seen = Math.min(H, window.visualViewport?.height ?? H); if (typing && seen > H * .8) seen = Math.max(300, H * .54);
-    game.classList.toggle('wide', wide); game.classList.toggle('tight', typing); game.classList.toggle('short', H < 600);
+    const W = game.clientWidth, H = game.clientHeight, wide = W >= 760 && W / H > 1.15, typing = phase === 'ask' && finger.matches, panel = $('panel');
+    const seen = typing ? visible(W, H) : H;
+    game.classList.toggle('wide', wide); game.classList.toggle('tight', typing); game.classList.toggle('short', H < 600); game.classList.toggle('cramped', typing && seen < 300);
     if (phase === 'end') { const a = $('alt'); a.style.setProperty('--stop', '100px'); const room = wide ? W * .5 : W - 2 * panel.offsetLeft; a.style.setProperty('--stop', `${Math.min(100 * room / a.offsetWidth, wide ? H * .135 : Math.min(H * .085, 84)).toFixed(1)}px`); }
     if (phase === 'result') { const e = $('gain'); e.style.fontSize = ''; const room = panel.clientWidth / e.offsetWidth; if (room < 1) e.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(e).fontSize) * room)}px`; }
     const x = panel.offsetLeft, tall = panel.offsetHeight, foot = typing ? 8 : wide ? Math.max(20, Math.min(96, H * .08)) : Math.max(18, Math.min(H * .034, 40)), air = typing ? 12 : wide ? Math.max(16, H * .04) : 22;
-    const g = Math.max(air + 60, seen - foot - tall - air + x * SLOPE), top = Math.max(8, g - x * SLOPE + air); panel.style.top = `${top}px`;
+    const g = Math.max(air + 60, seen - foot - tall - air + x * SLOPE), top = Math.min(Math.max(8, g - x * SLOPE + air), typing ? seen - foot - tall : H);
+    const now = [phase, W, H, wide, Math.round(g), Math.round(top)].join(); if (now === laid) return; laid = now;
+    panel.style.transition = ms && last === phase ? `top ${ms}ms cubic-bezier(.65,0,.35,1)` : 'none'; last = phase; panel.style.top = `${top}px`;
     let gap; if (phase === 'start') gap = wide ? Math.min(160 * W * .6 / 390 + 16, g - W * .58 * SLOPE - 40) : Math.min(290 * W / 390, g - W * .86 * SLOPE - 36);
     else if (phase === 'end') gap = HEIGHT * (wide ? Math.min(W / 2300, H / 1300) : W / 1440);
     else if (typing) gap = wide ? Math.max(70, g - 92 - W * .06) : HEIGHT * Math.max(.3, Math.min(1.25, (g - 16) / 238));
@@ -60,7 +69,9 @@
     game.style.setProperty('--beside', `${Math.round(at * W + 58 * s)}px`);
     if (phase === 'end') [...$('taps').children].forEach((b, i) => { const at = spots()[i] * W; b.style.left = `${at}px`; b.style.top = `${g - gap - at * SLOPE - 6}px`; b.style.height = `${gap + 12}px`; b.style.width = `${(wide ? .13 : .137) * W}px`; });
   }
-  let was = ''; const refit = () => { const now = `${game.clientWidth}x${game.clientHeight}`; fit(now === was ? 350 : 0); was = now; };
+  let was = 0, soon = 0; const refit = () => { const W = game.clientWidth; fit(W === was ? 280 : 0); was = W; };
+  /* Phones slide the whole page up when they think the keyboard hides the field. This holds the game in place. */
+  const pin = () => { if (scrollY) scrollTo(0, 0); const off = vv && vv.scale < 1.05 ? vv.offsetTop : 0; game.style.transform = off > .5 ? `translateY(${off}px)` : ''; };
 
   function show(name, ms) {
     phase = name; game.dataset.phase = name; for (const id of ['start', 'ask', 'result', 'end']) $(id).hidden = id !== name; $('taps').hidden = name !== 'end'; if (name !== 'end') $('kicker').textContent = '';
@@ -83,17 +94,20 @@
   function next(before = alt) { const n = upcoming(alt), p = passed(alt), fresh = p && p.alt > before; $('next').textContent = `${fresh ? p.name + ' geschafft.\n' : ''}${n ? `${n.name}: noch ${metres(n.alt - alt)}` : ''}`; }
 
   function ask(time = SECONDS + READ, typed = '', ms) {
-    left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('notice').textContent = ''; $('count').textContent = `Frage ${q + 1} von ${Q.length}`; next();
-    $('suggest').hidden = true; $('form').hidden = false; show('ask', ms); field.focus({ preventScroll: true }); fit(ms); paint('ice'); stage.wait(q + 1); start();
+    left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('ask').classList.remove('guess'); $('suggest').style.minHeight = ''; $('notice').textContent = ''; $('count').textContent = `Frage ${q + 1} von ${Q.length}`; next();
+    $('suggest').hidden = true; $('form').hidden = false; show('ask', ms); field.focus({ preventScroll: true }); pin(); paint('ice'); stage.wait(q + 1); start();
   }
   function say(text) { $('notice').textContent = text; const f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); field.select(); stage.jerk(); }
   function suggest(answer, last) {
-    guess = answer; field.readOnly = true; $('notice').textContent = ''; $('form').hidden = true; $('suggest').hidden = false; $('maybe').textContent = `Meinst du ${answer[0]}?`; $('yes').focus({ preventScroll: true }); fit();
+    guess = answer; asked = performance.now(); $('notice').textContent = ''; $('maybe').textContent = `Meinst du ${answer[0]}?`;
+    if (finger.matches) { $('suggest').style.minHeight = `${$('form').offsetTop + $('form').offsetHeight - $('text').offsetTop}px`; $('ask').classList.add('guess'); $('suggest').hidden = false; } // takes the place of question and field, and the keyboard stays open
+    else { field.readOnly = true; $('form').hidden = true; $('suggest').hidden = false; $('yes').focus({ preventScroll: true }); }
+    fit(280);
     if (last) expire();
   }
   const expire = () => { clearTimeout(grace); grace = setTimeout(() => settle(null), CONFIRM * 1000); }; // time is up, a few seconds to say Ja
   function submit() {
-    if (phase !== 'ask' || guess || reading()) return; const r = check(field.value, Q[q].answers);
+    if (phase !== 'ask' || reading()) return; if (guess) { if (performance.now() - asked > 500) settle(guess); return; } const r = check(field.value, Q[q].answers);
     if (r.type === 'match') settle(r.answer); else if (r.type === 'near') suggest(r.answer, false);
     else if (r.type === 'several') say('Bitte genauer.'); else if (r.type === 'none') say('Steht nicht auf unserer Liste. Probier was anderes.');
   }
@@ -137,15 +151,17 @@
   function begin() { q = 0; alt = 0; levels = []; names = []; gains = []; stage.clear(); stage.put('alt', 0); ask(); }
   $('go').onclick = $('again').onclick = begin;
   $('form').onsubmit = e => { e.preventDefault(); submit(); };
-  $('send').onpointerdown = e => e.preventDefault(); // keeps the phone keyboard open
-  field.addEventListener('beforeinput', e => { if (reading()) e.preventDefault(); });
+  /* A tap outside the field must not take the focus away (that closes the phone keyboard), and brings it back if it is gone */
+  game.addEventListener('mousedown', e => { if (phase === 'ask' && e.target !== field) e.preventDefault(); });
+  game.addEventListener('click', e => { if (phase === 'ask' && !field.readOnly && !e.target.closest('#suggest')) field.focus({ preventScroll: true }); });
+  document.addEventListener('touchmove', e => { if (!e.target.closest?.('dialog')) e.preventDefault(); }, { passive: false }); // the page itself never scrolls
+  field.addEventListener('beforeinput', e => { if (reading() || (guess && e.inputType !== 'insertLineBreak')) e.preventDefault(); }); // Enter still says Ja
   field.oninput = () => { if (reading()) { field.value = ''; return; } $('notice').textContent = ''; stage.key(); };
-  field.onfocus = field.onblur = () => setTimeout(() => { if (phase === 'ask') fit(350); }, 60);
   $('yes').onclick = () => settle(guess);
-  $('no').onclick = () => { if (left <= 0) return settle(null); guess = null; $('suggest').hidden = true; $('form').hidden = false; field.readOnly = false; field.focus({ preventScroll: true }); fit(); };
+  $('no').onclick = () => { if (left <= 0) return settle(null); guess = null; $('suggest').hidden = true; $('suggest').style.minHeight = ''; $('ask').classList.remove('guess'); $('form').hidden = false; field.readOnly = false; field.focus({ preventScroll: true }); fit(280); };
   $('on').onclick = () => { if (over()) return finish(); stage.skip(); q++; ask(); };
   addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.dataset.keys = ''; }); // focus rings only for people who tab
-  addEventListener('resize', refit); window.visualViewport?.addEventListener('resize', refit);
+  addEventListener('resize', refit); vv?.addEventListener('scroll', pin); vv?.addEventListener('resize', () => { pin(); clearTimeout(soon); soon = setTimeout(() => { if (phase === 'ask') fit(280); }, 90); });
 
   /* First picture: the name rides in on the rope */
   refit(); document.fonts?.ready.then(() => fit(0)); stage.hello(); setInterval(() => { if (phase === 'start' && !document.hidden) stage.gust(); }, 5200);

@@ -58,7 +58,7 @@ The game is made for phones first.
 | Pylon | To the right of him | To the right of him |
 | Altitude | Top left. Beside him while typing | Top left |
 
-The text decides how much snow it needs, and the rope takes the rest. While the phone keyboard is open, the scene shrinks so that the person, question, answer and clock stay above it. Tap targets are at least 48px high.
+The text decides how much snow it needs, and the rope takes the rest. On phones and tablets a question always uses only the part above the keyboard, whether the keyboard is open or not, so nothing jumps when it opens, closes or comes back. „Meinst du …?“ takes the place of the question and answer line there, and the keyboard stays open. Tap targets are at least 48px high.
 
 ## Motion
 

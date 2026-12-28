@@ -8,14 +8,15 @@
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;background:var(--snow);color:var(--ink);font:500 18px/1.35 var(--type);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--snow);color:var(--ink);font:500 18px/1.35 var(--type);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 h1,h2,p{margin:0;font-weight:700}
 button,input{font:inherit;color:inherit}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Screen: the stage fills it, the text stands in the snow */
 #game{position:relative;height:100vh;height:100dvh;min-height:300px;overflow:hidden}
-.stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #panel{position:absolute;z-index:2;left:var(--edge);right:var(--edge);top:60%}
 #panel section{display:grid;justify-items:start;animation:appear .35s .08s both}
 #panel #ask{animation-delay:.32s}
@@ -66,6 +67,7 @@ section>.go,section>.row{margin-top:22px}
 .answer input::placeholder{color:var(--stone);opacity:1;font-weight:600}
 .send{flex:none;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--ink);cursor:pointer;transition:background .15s,transform .15s}
 .send:hover{background:var(--red)}
+.send:disabled{pointer-events:none} /* a tap on it counts as a tap beside it and leaves the keyboard open */
 .send svg{display:block;width:26px;margin:auto;fill:none;stroke:var(--snow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .reads .send{opacity:.28;cursor:default}.reads .answer input{caret-color:transparent}
 .clock{display:block;width:100%;height:8px;border-radius:4px;background:var(--mist);overflow:hidden}
@@ -77,6 +79,25 @@ section>.go,section>.row{margin-top:22px}
 .shake{animation:shake .34s}
 .suggest{margin:12px 0 16px;display:grid;gap:12px}
 .suggest strong{font-size:var(--name);line-height:1.15}
+
+/* On touch screens the suggestion takes the place of question and field. The field stays focused, so the keyboard stays open. */
+.guess h2#text{display:none}
+.guess #form{position:absolute;left:0;right:0;bottom:60px;margin:0;opacity:0;pointer-events:none}
+.guess .suggest{margin:0 0 8px;align-content:space-between;width:100%}
+.guess .suggest strong{font-size:var(--question);line-height:1.07;letter-spacing:-.012em}
+.guess :is(.go,.quiet){height:50px;padding:0 26px;font-size:19px}
+
+/* Hardly any room above the keyboard: small phones and phones held sideways */
+.cramped{--question:min(5.8vw,21px)}
+.cramped.wide{--question:19px}
+.cramped:not(.wide) .sky{top:8px}
+.cramped:not(.wide) #alt{font-size:22px}
+.cramped .answer{margin-top:4px}
+.cramped .answer input{height:40px;font-size:25px}
+.cramped .send{position:relative;width:35px;height:35px}
+.cramped .send::after{content:"";position:absolute;inset:-6px}
+.cramped .under{min-height:24px;padding-top:5px;font-size:15px}
+.cramped .guess :is(.go,.quiet){height:40px}
 
 /* Result: every ride on the rope can be tapped */
 .taps button{position:absolute;z-index:1;padding:0;border:0;border-radius:14px;background:none;cursor:pointer;transform:translateX(-50%)}
