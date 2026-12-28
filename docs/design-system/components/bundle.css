@@ -1,0 +1,72 @@
+@import url("https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap");
+/* The component rules of weglos.css in the game. Token values here are only defaults: tokens.json wins. */
+@layer defaults{:root{
+  color-scheme:light;
+  --ink:#14151a; --snow:#ffffff; --signal:#d9231a; --mist:#e9edf2; --stone:#5b6270;
+  --type:var(--font-type,"Familjen Grotesk","Helvetica Neue",Arial,sans-serif);
+  --huge:min(23.5vw,11vh,112px); --question:min(7.4vw,3.9vh + 6px,40px); --name:min(7.2vw,34px); --text:min(4.6vw,21px);
+  --edge:max(24px,6vw);
+}}
+body{margin:0;background:var(--snow);color:var(--ink);font:500 18px/1.35 var(--type)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+h1,h2,p{margin:0;font-weight:700}
+button,input{font:inherit;color:inherit}
+/* The person breathes while he waits */
+.person [data-body]{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(3px)}}
+
+/* Text in the sky */
+.alt{font-size:30px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.next{white-space:pre-line;margin-top:5px;font-size:16px;line-height:1.25;font-weight:600}
+.kicker{font-size:min(5.6vw,28px);line-height:1.2}
+.kicker:empty{display:none}
+[data-phase=end] .alt{font-size:var(--stop,60px);line-height:.98;letter-spacing:-.035em;white-space:nowrap}
+[data-phase=end] .next{margin-top:10px;max-width:24em}
+.tight .next,.short .next{display:none}
+.tight:not(.wide) .sky{left:var(--beside);top:16px}
+
+/* Text in the snow */
+.gain{font-size:var(--huge);line-height:.92;letter-spacing:-.045em;margin-left:-.035em;white-space:nowrap}
+.gain.quietly{font-size:calc(var(--huge)*.56);letter-spacing:-.035em;padding:.2em 0 .1em}
+.fast{font-size:var(--text);font-weight:600;line-height:1.2;margin-top:4px}.fast:empty{display:none}
+.name{font-size:var(--name);line-height:1.12;margin-top:9px;text-wrap:balance}
+.line{font-size:var(--text);font-weight:500;line-height:1.35;margin-top:4px;text-wrap:pretty}
+.lead{font-size:min(6.6vw,32px);line-height:1.1;max-width:13.6em}
+#start .line{margin-top:14px;max-width:24em}
+h2#text{font-size:var(--question);line-height:1.07;letter-spacing:-.012em;text-wrap:balance}
+#end .name{font-size:min(5.6vw,28px);line-height:1.25}
+#end .line{min-height:2.7em}
+
+/* Buttons */
+.go,.quiet{height:60px;padding:0 28px;border:0;border-radius:30px;font-size:21px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transition:background .15s,transform .15s}
+.go{background:var(--ink);color:var(--snow)}
+.quiet{background:var(--mist);color:var(--ink)}
+.go:hover{background:var(--signal)}.quiet:hover{background:#d8dee6}
+.go:active,.quiet:active,.send:active{transform:scale(.96)}
+:focus{outline:0}[data-keys] :focus-visible{outline:3px solid var(--ink);outline-offset:3px}[data-keys] .answer input:focus-visible{outline-offset:0}
+section>.go,section>.row{margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Answer: you write in the snow, the line below is the clock */
+.answer{position:relative;width:100%;display:flex;align-items:center;gap:12px;margin-top:10px}
+.answer input{flex:1;height:58px;padding:0;border:0;border-radius:0;background:none;outline:0;font-size:min(8.4vw,42px);font-weight:700;letter-spacing:-.015em;color:var(--ink);caret-color:var(--ink)}
+.answer input::placeholder{color:var(--stone);opacity:1;font-weight:600}
+.send{flex:none;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--ink);cursor:pointer;transition:background .15s,transform .15s}
+.send:hover{background:var(--signal)}
+.send svg{display:block;width:26px;margin:auto;fill:none;stroke:var(--snow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.reads .send{opacity:.28;cursor:default}.reads .answer input{caret-color:transparent}
+.clock{display:block;width:100%;height:8px;border-radius:4px;background:var(--mist);overflow:hidden}
+.clock i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:0 0}
+.under{width:100%;min-height:46px;padding-top:8px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:17px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.notice{white-space:normal;font-size:17px;font-weight:600;line-height:1.15}
+.notice:empty,.notice:not(:empty)~span{display:none}
+.low .clock i{background:var(--signal)}.low #secs{color:var(--signal)}
+.shake{animation:shake .34s}
+.suggest{margin:12px 0 16px;display:grid;gap:12px}
+.suggest strong{font-size:var(--name);line-height:1.15}
+
+@keyframes appear{from{opacity:0;transform:translateY(10px)}}
+@keyframes shake{20%{transform:translateX(-9px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+.stage{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

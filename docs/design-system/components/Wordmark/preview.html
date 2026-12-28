@@ -1,0 +1,9 @@
+<!-- @dsCard group="Brand" height=420 subtitle="Six letters on the rope" -->
+<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Wordmark</title><style>:root{--huge:84px;--question:29px;--name:28px;--text:18px}body{background:var(--red)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--mist);font-weight:700;font-size:16px;cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
+<svg class="stage" style="height:420px" role="img" aria-label="weglos"></svg>
+<script>{
+const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
+const fit = () => { const r = size(), w = Math.min(r.width, 620); stage.fit({ W: r.width, H: r.height, wide: false, g: 385, gap: Math.min(225, 260 * r.width / 390), post: .9 }, 0); };
+fit(); addEventListener('resize', fit); stage.hello(); svg.onclick = () => stage.gust();
+}</script>
+</body></html>

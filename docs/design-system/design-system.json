@@ -1,0 +1,24 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T13:42:07Z"
+ },
+ "title": "DesignSystems",
+ "namespace": "Weglos",
+ "libraries": [],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "weglos",
+  "at": "2026-12-28T17:52:05Z",
+  "via": "Claude",
+  "note": "The clock never stops, and answers open when it starts"
+ }
+}

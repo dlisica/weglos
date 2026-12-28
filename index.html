@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<title>weglos</title>
+<meta name="description" content="Das tägliche Quiz bis zum Großglockner. Je seltener deine Antwort, desto besser fährst du.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="weglos.css">
+</head>
+<body>
+<main id="game" data-phase="start" data-sky="red">
+  <svg id="stage" class="stage" aria-hidden="true"></svg>
+  <p class="brand" aria-hidden="true">weglos</p>
+  <div id="sky" class="sky">
+    <p class="kicker" id="kicker"></p>
+    <p class="alt" id="alt"></p>
+    <p class="next" id="next" aria-live="polite"></p>
+  </div>
+  <div id="taps" class="taps" hidden></div>
+  <div id="panel">
+    <section id="start">
+      <h1 class="unseen">weglos</h1>
+      <p class="lead">Je seltener deine Antwort, desto besser fährst du.</p>
+      <p class="line">Sieben Fragen bis zum Glockner.<br>Jede Sekunde, die übrig bleibt, bringt 1&nbsp;% extra, höchstens 25&nbsp;%.</p>
+      <button class="go" id="go">Einsteigen</button>
+    </section>
+    <section id="ask" hidden>
+      <h2 id="text"></h2>
+      <form class="answer" id="form" novalidate>
+        <input id="field" type="text" aria-labelledby="text" aria-describedby="notice" placeholder="Deine Antwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60">
+        <button class="send" id="send" aria-label="Antworten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button>
+      </form>
+      <div class="suggest" id="suggest" hidden>
+        <strong id="maybe"></strong>
+        <div class="row"><button class="go" id="yes" type="button">Ja</button><button class="quiet" id="no" type="button">Nein</button></div>
+      </div>
+      <span class="clock" aria-hidden="true"><i id="left"></i></span>
+      <div class="under" id="under"><p class="notice" id="notice" aria-live="polite"></p><span id="secs"></span><span id="tempo"></span><span id="count"></span></div>
+    </section>
+    <section id="result" hidden>
+      <div class="verdict" aria-live="polite"><p class="gain" id="gain"></p><p class="fast" id="fast"></p><p class="name" id="name"></p><p class="line" id="level"></p></div>
+      <button class="go" id="on">Weiter</button>
+    </section>
+    <section id="end" hidden>
+      <h2 class="gain" id="final"></h2>
+      <p class="name" id="summary"></p>
+      <p class="line" id="detail" aria-live="polite"></p>
+      <div class="row"><button class="go" id="share">Teilen</button><button class="quiet" id="again">Nochmal</button></div>
+    </section>
+  </div>
+</main>
+<dialog id="card" aria-label="Bild zum Teilen">
+  <img id="picture" alt="">
+  <p class="line" id="how"></p>
+  <div class="row"><button class="go" id="send-card">Teilen</button><button class="quiet" id="close">Schließen</button></div>
+</dialog>
+<script src="questions.js"></script>
+<script src="rides.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

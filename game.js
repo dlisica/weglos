@@ -1,0 +1,161 @@
+// weglos POC: one round in the browser. Nothing is sent or stored.
+{
+  const SECONDS = 30, READ = 3, CONFIRM = 5, BONUS = 25; // READ: seconds to read before the clock starts. BONUS: highest speed bonus in percent
+  const { SUMMITS, TOP, RIDES, SKY, SLOPE, HEIGHT, metres, ride } = window.Weglos, Q = window.QUESTIONS;
+  const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  /* Answer checking: exact name or alias first, then typos */
+  const clean = s => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+  const bare = s => s.trim().replace(/^(der|die|das|den|dem|ein|eine|einen|the)\s+/i, '');
+  function distance(a, b) { // a swap of neighbours counts as one typo
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 0; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] !== b[j - 1]));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function check(input, answers) {
+    const tries = [...new Set([clean(input), clean(bare(input))])].filter(Boolean);
+    if (!tries.length) return { type: 'empty' };
+    for (const t of tries) for (const a of answers) if ([a[0], ...a[2]].some(f => clean(f) === t)) return { type: 'match', answer: a };
+    const t = tries.at(-1), max = t.length <= 3 ? 0 : t.length <= 7 ? 1 : 2; let best = max + 1, hits = new Set();
+    if (max) for (const a of answers) for (const f of [a[0], ...a[2]]) {
+      const c = clean(f); if (Math.abs(c.length - t.length) > max) continue; const d = distance(t, c);
+      if (d < best) { best = d; hits = new Set([a]); } else if (d === best && d <= max) hits.add(a);
+    }
+    return hits.size === 1 ? { type: 'near', answer: [...hits][0] } : { type: hits.size ? 'several' : 'none' };
+  }
+
+  /* Speed bonus: every second left adds 1 % to the ride's metres, up to BONUS. It stays below the step to the next level, so a rarer answer always wins. */
+  const percent = left => Math.min(BONUS, Math.max(0, Math.ceil(left))), extra = (level, left) => Math.round(RIDES[level].gain * percent(left) / 100);
+
+  /* State */
+  let q = 0, alt = 0, levels = [], names = [], gains = [], phase = 'start', left = SECONDS, ends = 0, ticking = 0, grace = 0, guess = null, picked = -1, hurried = 0;
+  const game = $('game'), field = $('field'), finger = matchMedia('(pointer:coarse)'), stage = Weglos.stage($('stage'), a => { if (phase === 'ask' || phase === 'result') $('alt').textContent = metres(a); });
+  const heights = () => { let a = 0; return gains.map(g => a = Math.min(TOP, a + g)); };
+  const paint = sky => { game.dataset.sky = sky; stage.paint(sky); };
+
+  /* Layout: the text decides how much snow is needed, the rope takes the rest.
+     While a phone keyboard is open, only the part above it counts. A framed page can't measure the keyboard, so it is assumed. */
+  const place = () => game.classList.contains('wide') ? .24 : .42;
+  const spots = () => levels.map((_, i) => game.classList.contains('wide') ? .075 + i * .137 : .087 + i * .1385);
+  function fit(ms = 650) {
+    const W = game.clientWidth, H = game.clientHeight, wide = W >= 760 && W / H > 1.15, typing = phase === 'ask' && finger.matches && document.activeElement === field && !field.readOnly, panel = $('panel');
+    let seen = Math.min(H, window.visualViewport?.height ?? H); if (typing && seen > H * .8) seen = Math.max(300, H * .54);
+    game.classList.toggle('wide', wide); game.classList.toggle('tight', typing); game.classList.toggle('short', H < 600);
+    if (phase === 'end') { const a = $('alt'); a.style.setProperty('--stop', '100px'); const room = wide ? W * .5 : W - 2 * panel.offsetLeft; a.style.setProperty('--stop', `${Math.min(100 * room / a.offsetWidth, wide ? H * .135 : Math.min(H * .085, 84)).toFixed(1)}px`); }
+    if (phase === 'result') { const e = $('gain'); e.style.fontSize = ''; const room = panel.clientWidth / e.offsetWidth; if (room < 1) e.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(e).fontSize) * room)}px`; }
+    const x = panel.offsetLeft, tall = panel.offsetHeight, foot = typing ? 8 : wide ? Math.max(20, Math.min(96, H * .08)) : Math.max(18, Math.min(H * .034, 40)), air = typing ? 12 : wide ? Math.max(16, H * .04) : 22;
+    const g = Math.max(air + 60, seen - foot - tall - air + x * SLOPE), top = Math.max(8, g - x * SLOPE + air); panel.style.top = `${top}px`;
+    let gap; if (phase === 'start') gap = wide ? Math.min(160 * W * .6 / 390 + 16, g - W * .58 * SLOPE - 40) : Math.min(290 * W / 390, g - W * .86 * SLOPE - 36);
+    else if (phase === 'end') gap = HEIGHT * (wide ? Math.min(W / 2300, H / 1300) : W / 1440);
+    else if (typing) gap = wide ? Math.max(70, g - 92 - W * .06) : HEIGHT * Math.max(.3, Math.min(1.25, (g - 16) / 238));
+    else gap = Math.min(g - place() * W * SLOPE - (wide ? H * (H < 600 ? .17 : .215) : H < 600 ? 62 : 104 + W * .1), HEIGHT * (wide ? H / 640 : Math.min(W / 335, 1.9)));
+    gap = Math.max(50, gap); game.classList.toggle('high', (phase === 'end' ? g - gap : g) - W * .92 * SLOPE < 90);
+    /* The person: beside the altitude while typing, in the middle of the scene otherwise. On the start screen he waits below the name */
+    const s = gap / HEIGHT, at = phase === 'start' ? (wide ? .69 : .8) : typing && !wide ? (74 * s + 14) / W : place(), size = phase === 'start' ? (wide ? Math.min(1.1, H / 900, (gap - 20) / 200) : Math.min(.72 * W / 390, gap / 380)) : s;
+    stage.fit({ W, H, wide, g, gap, mx: at, ms: size, post: typing && !wide ? .82 : Math.min(.9, at + 150 * s / W) }, ms);
+    game.style.setProperty('--beside', `${Math.round(at * W + 58 * s)}px`);
+    if (phase === 'end') [...$('taps').children].forEach((b, i) => { const at = spots()[i] * W; b.style.left = `${at}px`; b.style.top = `${g - gap - at * SLOPE - 6}px`; b.style.height = `${gap + 12}px`; b.style.width = `${(wide ? .13 : .137) * W}px`; });
+  }
+  let was = ''; const refit = () => { const now = `${game.clientWidth}x${game.clientHeight}`; fit(now === was ? 350 : 0); was = now; };
+
+  function show(name, ms) {
+    phase = name; game.dataset.phase = name; for (const id of ['start', 'ask', 'result', 'end']) $(id).hidden = id !== name; $('taps').hidden = name !== 'end'; if (name !== 'end') $('kicker').textContent = '';
+    if (name === 'ask' || name === 'result') $('alt').textContent = metres(stage.v.alt); fit(ms);
+  }
+
+  /* Timer: runs against a deadline and never pauses, also not while "Meinst du" is open.
+     Above SECONDS is reading time: the bar fills up and nothing can be typed or sent. The field keeps the focus, so the phone keyboard is already open when the clock starts. */
+  const reading = () => left > SECONDS;
+  function clock() {
+    const s = Math.max(0, Math.ceil(left)), reads = reading(), put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+    put('secs', reads ? 'Uhr startet gleich' : `${s} s`); put('tempo', reads ? '' : `Tempo +${percent(left)} %`); $('left').style.transform = `scaleX(${reads ? 1 - (left - SECONDS) / READ : Math.max(0, left / SECONDS)})`; $('ask').classList.toggle('low', left <= 10); $('ask').classList.toggle('reads', reads); $('send').disabled = reads; if (ticking && s <= 10 && s > 0 && s !== hurried) { hurried = s; stage.hurry(); }
+  }
+  const start = () => { ends = performance.now() + left * 1000; clearInterval(ticking); ticking = setInterval(tick, 100); clock(); };
+  const hold = () => { if (ticking) left = Math.max(0, (ends - performance.now()) / 1000); clearInterval(ticking); ticking = 0; clock(); };
+  function tick() { left = (ends - performance.now()) / 1000; clock(); if (left <= 0) { hold(); left = 0; clock(); timeUp(); } }
+
+  const upcoming = a => SUMMITS.find(s => s.alt > a), passed = a => SUMMITS.filter(s => s.alt <= a).at(-1);
+  const to = s => `zum ${s.name.replace('Hoher', 'Hohen')}`;
+  function next(before = alt) { const n = upcoming(alt), p = passed(alt), fresh = p && p.alt > before; $('next').textContent = `${fresh ? p.name + ' geschafft.\n' : ''}${n ? `${n.name}: noch ${metres(n.alt - alt)}` : ''}`; }
+
+  function ask(time = SECONDS + READ, typed = '', ms) {
+    left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('notice').textContent = ''; $('count').textContent = `Frage ${q + 1} von ${Q.length}`; next();
+    $('suggest').hidden = true; $('form').hidden = false; show('ask', ms); field.focus({ preventScroll: true }); fit(ms); paint('ice'); stage.wait(q + 1); start();
+  }
+  function say(text) { $('notice').textContent = text; const f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); field.select(); stage.jerk(); }
+  function suggest(answer, last) {
+    guess = answer; field.readOnly = true; $('notice').textContent = ''; $('form').hidden = true; $('suggest').hidden = false; $('maybe').textContent = `Meinst du ${answer[0]}?`; $('yes').focus({ preventScroll: true }); fit();
+    if (last) expire();
+  }
+  const expire = () => { clearTimeout(grace); grace = setTimeout(() => settle(null), CONFIRM * 1000); }; // time is up, a few seconds to say Ja
+  function submit() {
+    if (phase !== 'ask' || guess || reading()) return; const r = check(field.value, Q[q].answers);
+    if (r.type === 'match') settle(r.answer); else if (r.type === 'near') suggest(r.answer, false);
+    else if (r.type === 'several') say('Bitte genauer.'); else if (r.type === 'none') say('Steht nicht auf unserer Liste. Probier was anderes.');
+  }
+  function timeUp() { if (guess) return expire(); const r = check(field.value, Q[q].answers); if (r.type === 'match') settle(r.answer); else if (r.type === 'near') suggest(r.answer, true); else settle(null); }
+
+  const over = () => levels.length >= Q.length || alt >= TOP;
+  function settle(answer) {
+    if (phase !== 'ask') return; hold(); clearTimeout(grace); field.blur(); const level = answer ? answer[1] : 0, before = alt, r = RIDES[level], fast = extra(level, left), gain = r.gain + fast, says = r.says[levels.filter(l => l === level).length % r.says.length];
+    levels.push(level); names.push(answer ? answer[0] : ''); gains.push(gain); alt = Math.min(TOP, alt + gain);
+    $('gain').textContent = answer ? `+${metres(gain)}` : 'Zeit ist um.'; $('fast').textContent = fast ? `davon ${metres(fast)} fürs Tempo` : ''; $('gain').classList.toggle('quietly', !answer); $('name').textContent = answer ? answer[0] : `Du bleibst auf ${metres(alt)}.`; $('level').textContent = answer ? `${r.name}. ${says}` : says;
+    $('on').textContent = over() ? 'Zum Ergebnis' : 'Weiter'; if (r.gain) $('next').textContent = ''; show('result'); game.dataset.sky = r.sky; const round = levels, count = levels.length; stage.arrive(level, alt, over() ? 0 : q + 2).then(() => { if (phase === 'result' && levels === round && levels.length === count) next(before); }); $('on').focus({ preventScroll: true });
+  }
+
+  /* Result: the round as seven rides on one rope */
+  function wish(n) { const gap = n.alt - alt, missed = levels.reduce((sum, l, i) => sum + RIDES[l].gain + extra(l, SECONDS) - gains[i], 0); if (gap > 100 && gap <= missed && !levels.includes(0)) return 'Etwas schneller, und du wärst oben gewesen.'; const r = RIDES.find(o => o.gain >= gap); return !r ? 'Morgen ist auch noch ein Tag.' : r.name === 'Zu Fuß' ? 'Das wäre sich zu Fuß ausgegangen.' : `${{ Schlepplift: 'Ein', Sessellift: 'Ein' }[r.name] ?? 'Eine'} ${r.name} mehr, und du wärst oben gewesen.`; }
+  function pick(i) { picked = picked === i ? -1 : i; stage.choose(picked); $('detail').textContent = picked < 0 ? $('detail').dataset.rest : levels[i] ? `${names[i]}. ${RIDES[levels[i]].name}, +${metres(gains[i])}.` : `Frage ${i + 1}: Zeit ist um.`; [...$('taps').children].forEach((b, n) => b.setAttribute('aria-pressed', n === picked)); }
+  function finish(ms) {
+    const p = passed(alt), n = upcoming(alt); picked = -1; stage.skip(); $('next').textContent = 'Tippe eine Fahrt an, dann siehst du die Antwort.'; $('kicker').textContent = p ? 'Endstation' : 'Noch im Tal'; $('alt').textContent = p ? p.name : 'Talstation';
+    $('final').textContent = metres(alt); $('summary').textContent = n ? `Bis ${to(n)} fehlen ${metres(n.alt - alt)}.` : 'Weiter hinauf geht es in Österreich nicht.';
+    $('detail').textContent = $('detail').dataset.rest = n ? wish(n) : 'Bitte alle aussteigen.';
+    $('taps').replaceChildren(...levels.map((l, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Frage ${i + 1}: ${names[i] ? names[i] + ', ' : ''}${RIDES[l].name}, ${metres(gains[i])}`); b.setAttribute('aria-pressed', false); b.onclick = () => pick(i); return b; }));
+    show('end', ms); game.dataset.sky = 'blue'; stage.finish(levels, spots); $('share').focus({ preventScroll: true });
+  }
+
+  /* The picture to share: rides and altitude, never an answer */
+  async function picture() {
+    const S = 1080, c = Object.assign(document.createElement('canvas'), { width: S, height: S }), x = c.getContext('2d'), y = px => 600 - px * SLOPE, k = .74, p = passed(alt), n = levels.length;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><rect width="${S}" height="${S}" fill="${SKY.sun}"/><path d="M0 ${y(0) + HEIGHT * k}L${S} ${y(S) + HEIGHT * k}V${S}H0Z" fill="#fff"/><path d="M-20 ${y(-20)}L${S + 20} ${y(S + 20)}" stroke="#14151a" stroke-width="7"/>${levels.map((l, i) => { const at = 92 + i * 149; return `<g transform="translate(${at} ${y(at)}) scale(${k * .92})"><g transform="${RIDES[l].on ? `scale(1 ${1 / .92})` : ''}">${ride(l)}</g></g>`; }).join('')}</svg>`;
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode(); x.drawImage(img, 0, 0); x.fillStyle = '#14151a'; const type = (size, text, left, base, weight = 700) => { x.font = `${weight} ${size}px "Familjen Grotesk", sans-serif`; x.fillText(text, left, base); };
+    if ('letterSpacing' in x) x.letterSpacing = '-3px'; type(104, 'weglos', 56, 138); type(118, metres(alt), 56, 958); if ('letterSpacing' in x) x.letterSpacing = '0px'; type(42, `${p ? 'Endstation ' + p.name : 'Talstation'}. ${alt >= TOP ? 'Schaffst du das auch?' : 'Kommst du weiter?'}`, 60, 1026, 600);
+    return new Promise(done => c.toBlob(done, 'image/png'));
+  }
+  let file = null, url = '';
+  $('share').onclick = async () => {
+    const b = $('share'); b.disabled = true; try { const blob = await picture(); file = new File([blob], 'weglos.png', { type: 'image/png' }); URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('picture').src = url; $('picture').alt = `weglos: ${metres(alt)}, ${levels.map(l => RIDES[l].name).join(', ')}`; } finally { b.disabled = false; }
+    const can = !!navigator.canShare?.({ files: [file] }); $('send-card').hidden = !can; $('how').textContent = can ? 'Deine Antworten sind nicht drauf.' : finger.matches ? 'Bild lange drücken und sichern. Deine Antworten sind nicht drauf.' : 'Rechtsklick auf das Bild, dann sichern oder kopieren. Deine Antworten sind nicht drauf.'; $('card').showModal();
+  };
+  $('send-card').onclick = () => navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') { $('send-card').hidden = true; $('how').textContent = 'Teilen geht hier nicht. Bild lange drücken und sichern.'; } });
+  $('close').onclick = () => $('card').close(); $('card').onclick = e => { if (e.target === $('card')) $('card').close(); };
+
+  function begin() { q = 0; alt = 0; levels = []; names = []; gains = []; stage.clear(); stage.put('alt', 0); ask(); }
+  $('go').onclick = $('again').onclick = begin;
+  $('form').onsubmit = e => { e.preventDefault(); submit(); };
+  $('send').onpointerdown = e => e.preventDefault(); // keeps the phone keyboard open
+  field.addEventListener('beforeinput', e => { if (reading()) e.preventDefault(); });
+  field.oninput = () => { if (reading()) { field.value = ''; return; } $('notice').textContent = ''; stage.key(); };
+  field.onfocus = field.onblur = () => setTimeout(() => { if (phase === 'ask') fit(350); }, 60);
+  $('yes').onclick = () => settle(guess);
+  $('no').onclick = () => { if (left <= 0) return settle(null); guess = null; $('suggest').hidden = true; $('form').hidden = false; field.readOnly = false; field.focus({ preventScroll: true }); fit(); };
+  $('on').onclick = () => { if (over()) return finish(); stage.skip(); q++; ask(); };
+  addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.dataset.keys = ''; }); // focus rings only for people who tab
+  addEventListener('resize', refit); window.visualViewport?.addEventListener('resize', refit);
+
+  /* First picture: the name rides in on the rope */
+  refit(); document.fonts?.ready.then(() => fit(0)); stage.hello(); setInterval(() => { if (phase === 'start' && !document.hidden) stage.gust(); }, 5200);
+
+  /* A republish reloads the page: carry the round over */
+  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ q, levels, names, gains, phase, left: ticking ? (ends - performance.now()) / 1000 : left, typed: field.value }));
+  const restore = d => {
+    if (!d?.levels || d.phase === 'start') return; levels = d.levels.map(Number); names = d.names ?? levels.map(() => ''); gains = d.gains ?? levels.map(l => RIDES[l].gain); q = d.q; alt = heights().at(-1) ?? 0; stage.put('alt', alt); 
+    if (d.phase !== 'end') stage.place(levels.filter(Boolean).length);
+    if (d.phase === 'end' || (d.phase === 'result' && over())) return finish(0); if (d.phase === 'result') { q = levels.length; return ask(); } ask(Math.max(5, d.left), d.typed, 0);
+  };
+  hot?.ready ? hot.ready(restore) : restore(hot?.data);
+}

@@ -1,0 +1,163 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T16:33:08Z"
+ },
+ "title": "weglos design proposal",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Start"
+  },
+  "Frage.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Question, while typing"
+  },
+  "Fahrt-1.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Common answer: on foot"
+  },
+  "Fahrt-5.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Rare answer: goods cableway"
+  },
+  "Endstation.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Result"
+  },
+  "Probefahrt.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Try the rides (press Play)",
+   "is_interactive": true
+  },
+  "Fahrzeuge.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 1280,
+   "h": 560,
+   "title": "The five rides"
+  },
+  "Desktop.dc.html": {
+   "x": 1360,
+   "y": 964,
+   "w": 1280,
+   "h": 800,
+   "title": "Desktop"
+  },
+  "Teilen.dc.html": {
+   "x": 2720,
+   "y": 964,
+   "w": 600,
+   "h": 600,
+   "title": "Picture to share"
+  },
+  "Gams-1.dc.html": {
+   "x": 0,
+   "y": 2264,
+   "w": 390,
+   "h": 844,
+   "title": "Question"
+  },
+  "Gams-2.dc.html": {
+   "x": 470,
+   "y": 2264,
+   "w": 390,
+   "h": 844,
+   "title": "Rare answer"
+  },
+  "Stempel-1.dc.html": {
+   "x": 1360,
+   "y": 2264,
+   "w": 390,
+   "h": 844,
+   "title": "Summit reached"
+  },
+  "Stempel-2.dc.html": {
+   "x": 1830,
+   "y": 2264,
+   "w": 390,
+   "h": 844,
+   "title": "Stamp book"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Frage.dc.html",
+  "Fahrt-1.dc.html",
+  "Fahrt-5.dc.html",
+  "Endstation.dc.html",
+  "Probefahrt.dc.html",
+  "Fahrzeuge.dc.html",
+  "Desktop.dc.html",
+  "Teilen.dc.html",
+  "Gams-1.dc.html",
+  "Gams-2.dc.html",
+  "Stempel-1.dc.html",
+  "Stempel-2.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "1. Am Seil (recommended)",
+   "kind": "title1",
+   "maxW": 1900
+  },
+  "t2": {
+   "x": 0,
+   "y": 2004,
+   "text": "2. Die Gams",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "t3": {
+   "x": 1360,
+   "y": 2004,
+   "text": "3. Das Gipfelheft",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "s1": {
+   "x": 2820,
+   "y": 0,
+   "w": 420,
+   "text": "One rope, one slope, one colour. The answer decides what comes up the rope to collect you. The metres stay 100, 250, 450, 650 and 900."
+  },
+  "s2": {
+   "x": 940,
+   "y": 2264,
+   "w": 340,
+   "text": "One animal, one wall. The rarer the answer, the higher the jump. It fits the name best, because a chamois needs no path."
+  },
+  "s3": {
+   "x": 2300,
+   "y": 2264,
+   "w": 340,
+   "text": "Every summit you pass stamps your book, like on a real Austrian hike. Best reason to come back daily, but the weakest single moment."
+  }
+ },
+ "designSystems": []
+}

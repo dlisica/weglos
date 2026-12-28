@@ -1,0 +1,5 @@
+<!-- @dsCard height=288 -->
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cover</title><style>body{margin:0}</style></head><body><svg id="c" width="960" height="288" viewBox="0 0 960 288" style="display:block;background:var(--blue)" role="img" aria-label="weglos"></svg>
+<script>{ const y = x => 176 - x / 3, k = .62, L = [['w', 62], ['e', 129], ['g', 190], ['l', 236], ['o', 281], ['s', 336]]; let s = `<path d="M0 ${y(0) + 310 * k}L960 ${y(960) + 310 * k}V400H0Z" fill="#fff"/><path d="M-20 ${y(-20)}L980 ${y(980)}" stroke="#14151a" stroke-width="5"/>`;
+for (const [c, x0] of L) { const x = 10 + x0 * 1.02; s += `<g transform="translate(${x} ${y(x)}) scale(1.02)"><path d="M0 0V${c === 'l' ? 48 : 70}" stroke="#14151a" stroke-width="5"/><path d="M-11 3.7L11 -3.7" stroke="#14151a" stroke-width="11" stroke-linecap="round"/><text y="118" text-anchor="middle" font-family="Familjen Grotesk, sans-serif" font-weight="700" font-size="100" fill="#fff">${c}</text></g>`; }
+s += `<g transform="translate(470 ${y(470)}) scale(${k})">${Weglos.ride(5)}</g>`; document.getElementById('c').innerHTML = s; }</script></body></html>

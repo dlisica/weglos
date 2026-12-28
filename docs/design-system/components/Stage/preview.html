@@ -1,0 +1,11 @@
+<!-- @dsCard group="Scene" height=560 subtitle="Pick a ride and see him travel" -->
+<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Stage</title><style>:root{--huge:84px;--question:29px;--name:28px;--text:18px}body{background:var(--snow)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--mist);font-weight:700;font-size:16px;cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
+<div style="position:relative"><svg class="stage" style="height:560px" aria-hidden="true"></svg><div class="pick"></div></div>
+<script>{
+const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
+const fit = () => { const r = size(); stage.fit({ W: r.width, H: r.height, wide: r.width > 700, g: 430 + Math.min(110, r.width * .1), gap: 290, mx: r.width > 700 ? .3 : .42, ms: 290 / 310, post: Math.min(.9, (r.width > 700 ? .3 : .42) + 145 / r.width) }, 0); };
+stage.v.leave = 1; fit(); addEventListener('resize', fit); stage.place(0); stage.wait(1); const box = document.querySelector('.pick'); let n = 1;
+const run = i => { stage.wait(n); if (i) n = n % 7 + 1; stage.arrive(i, 0, n); [...box.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); };
+Weglos.RIDES.forEach((r, i) => { const b = document.createElement('button'); b.textContent = i ? `${r.name} +${r.gain}` : r.name; b.onclick = () => run(i); box.append(b); }); run(5);
+}</script>
+</body></html>

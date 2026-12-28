@@ -1,0 +1,8 @@
+<!-- @dsCard group="Scene" height=350 subtitle="Five ways up for one person" -->
+<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Ride</title><style>:root{--huge:84px;--question:29px;--name:28px;--text:18px}body{background:var(--snow)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--mist);font-weight:700;font-size:16px;cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
+<div id="rides" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
+<script>{
+const box = document.getElementById('rides');
+[1, 2, 3, 4, 5, 0].forEach(i => { const r = Weglos.RIDES[i], d = document.createElement('div'); d.innerHTML = `<svg viewBox="-125 -40 250 400" width="100%" height="270" preserveAspectRatio="xMidYMid slice" style="display:block;background:${Weglos.SKY[r.sky]}" aria-hidden="true"><path d="M-400 443L400 176V500H-400Z" fill="#fff"/><path d="M-400 133L400 -133" stroke="${Weglos.INK}" stroke-width="5"/>${Weglos.ride(i)}</svg><p style="padding:12px 14px 0;font-size:18px;line-height:1.2">${r.name}</p><p style="padding:2px 14px;font-weight:500">${r.gain} m</p>`; box.append(d); });
+}</script>
+</body></html>

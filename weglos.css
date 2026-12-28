@@ -1,0 +1,111 @@
+/* weglos. One rope, one slope, one colour at a time. Phones first; .wide is set by game.js on landscape screens from 760px. */
+:root{
+  color-scheme:light;
+  --ink:#14151a; --snow:#ffffff; --red:#d9231a; --mist:#e9edf2; --stone:#5b6270;
+  --type:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --huge:min(23.5vw,11vh,112px); --question:min(7.4vw,3.9vh + 6px,40px); --name:min(7.2vw,34px); --text:min(4.6vw,21px);
+  --edge:max(24px,6vw);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--snow);color:var(--ink);font:500 18px/1.35 var(--type);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0;font-weight:700}
+button,input{font:inherit;color:inherit}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Screen: the stage fills it, the text stands in the snow */
+#game{position:relative;height:100vh;height:100dvh;min-height:300px;overflow:hidden}
+.stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#panel{position:absolute;z-index:2;left:var(--edge);right:var(--edge);top:60%}
+#panel section{display:grid;justify-items:start;animation:appear .35s .08s both}
+#panel #ask{animation-delay:.32s}
+.sky{position:absolute;z-index:1;left:var(--edge);top:22px;pointer-events:none;color:var(--ink);transition:color .5s,left .5s}
+[data-sky=red] .sky,[data-sky=blue] .sky,[data-sky=red] .brand,[data-sky=blue] .brand{color:var(--snow)}
+.brand{position:absolute;z-index:1;right:var(--edge);top:24px;font-size:26px;line-height:1;letter-spacing:-.02em;transition:color .5s;display:none}
+[data-phase=start] .sky,[data-phase=start] .brand{visibility:hidden}
+
+/* The person breathes while he waits */
+.person [data-body]{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(3px)}}
+
+/* Text in the sky */
+.alt{font-size:30px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.next{white-space:pre-line;margin-top:5px;font-size:16px;line-height:1.25;font-weight:600}
+.kicker{font-size:min(5.6vw,28px);line-height:1.2}
+.kicker:empty{display:none}
+[data-phase=end] .alt{font-size:var(--stop,60px);line-height:.98;letter-spacing:-.035em;white-space:nowrap}
+[data-phase=end] .next{margin-top:10px;max-width:24em}
+.tight .next,.short .next{display:none}
+.tight:not(.wide) .sky{left:var(--beside);top:16px}
+
+/* Text in the snow */
+.gain{font-size:var(--huge);line-height:.92;letter-spacing:-.045em;margin-left:-.035em;white-space:nowrap}
+.gain.quietly{font-size:calc(var(--huge)*.56);letter-spacing:-.035em;padding:.2em 0 .1em}
+.fast{font-size:var(--text);font-weight:600;line-height:1.2;margin-top:4px}.fast:empty{display:none}
+.name{font-size:var(--name);line-height:1.12;margin-top:9px;text-wrap:balance}
+.line{font-size:var(--text);font-weight:500;line-height:1.35;margin-top:4px;text-wrap:pretty}
+.lead{font-size:min(6.6vw,32px);line-height:1.1;max-width:13.6em}
+#start .line{margin-top:14px;max-width:24em}
+h2#text{font-size:var(--question);line-height:1.07;letter-spacing:-.012em;text-wrap:balance}
+#end .name{font-size:min(5.6vw,28px);line-height:1.25}
+#end .line{min-height:2.7em}
+
+/* Buttons */
+.go,.quiet{height:60px;padding:0 28px;border:0;border-radius:30px;font-size:21px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transition:background .15s,transform .15s}
+.go{background:var(--ink);color:var(--snow)}
+.quiet{background:var(--mist);color:var(--ink)}
+.go:hover{background:var(--red)}.quiet:hover{background:#d8dee6}
+.go:active,.quiet:active,.send:active{transform:scale(.96)}
+:focus{outline:0}[data-keys] :focus-visible{outline:3px solid var(--ink);outline-offset:3px}[data-keys] .answer input:focus-visible{outline-offset:0}
+section>.go,section>.row{margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Answer: you write in the snow, the line below is the clock */
+.answer{position:relative;width:100%;display:flex;align-items:center;gap:12px;margin-top:10px}
+.answer input{flex:1;height:58px;padding:0;border:0;border-radius:0;background:none;outline:0;font-size:min(8.4vw,42px);font-weight:700;letter-spacing:-.015em;color:var(--ink);caret-color:var(--ink)}
+.answer input::placeholder{color:var(--stone);opacity:1;font-weight:600}
+.send{flex:none;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--ink);cursor:pointer;transition:background .15s,transform .15s}
+.send:hover{background:var(--red)}
+.send svg{display:block;width:26px;margin:auto;fill:none;stroke:var(--snow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.reads .send{opacity:.28;cursor:default}.reads .answer input{caret-color:transparent}
+.clock{display:block;width:100%;height:8px;border-radius:4px;background:var(--mist);overflow:hidden}
+.clock i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:0 0}
+.under{width:100%;min-height:46px;padding-top:8px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:17px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.notice{white-space:normal;font-size:17px;font-weight:600;line-height:1.15}
+.notice:empty,.notice:not(:empty)~span{display:none}
+.low .clock i{background:var(--red)}.low #secs{color:var(--red)}
+.shake{animation:shake .34s}
+.suggest{margin:12px 0 16px;display:grid;gap:12px}
+.suggest strong{font-size:var(--name);line-height:1.15}
+
+/* Result: every ride on the rope can be tapped */
+.taps button{position:absolute;z-index:1;padding:0;border:0;border-radius:14px;background:none;cursor:pointer;transform:translateX(-50%)}
+
+/* Picture to share */
+dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 24px);padding:16px;border:0;border-radius:26px;background:var(--snow);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#14151ab8}
+dialog img{display:block;width:100%;max-height:58dvh;object-fit:contain;border-radius:14px}
+dialog .line{margin:12px 0 14px;font-size:18px}
+
+/* Landscape from 760px: the snow is on the right, so the text is too */
+.wide{--huge:min(10vw,17vh,190px);--question:min(3.9vw,6.6vh,62px);--name:min(3vw,5vh,42px);--text:min(1.9vw,3.2vh,31px)}
+.wide:not(.short) :is(.go,.quiet){height:clamp(56px,7.4vh,76px);padding:0 1.35em;border-radius:40px;font-size:clamp(20px,2.7vh,28px)}
+.wide:not(.short) :is(.under,.notice){font-size:clamp(17px,2.3vh,23px)}
+.wide #panel{left:55%;right:max(32px,4vw)}
+.wide .lead{font-size:min(3.6vw,6.2vh,58px)}
+.wide .sky{left:max(32px,3.4vw);top:max(20px,3.6vh)}
+.wide .brand{display:block;right:max(32px,4vw);top:max(22px,4vh);font-size:32px}
+.wide .alt{font-size:min(4.4vw,7vh,68px)}
+.wide[data-phase=end] .alt{font-size:var(--stop,60px)}
+.wide .next{font-size:min(1.7vw,2.8vh,26px)}
+.wide .answer input{height:min(74px,10vh);font-size:min(3.6vw,6vh,52px)}
+.wide #end .name{font-size:min(2.6vw,4.4vh,38px)}
+.wide #end .line{min-height:1.35em}
+.wide .kicker{font-size:min(2.4vw,4vh,34px)}
+.wide.high .brand{display:none}
+.short :is(.go,.quiet){height:50px;padding:0 24px;font-size:19px}
+.short section>.go,.short section>.row{margin-top:12px}
+
+@keyframes appear{from{opacity:0;transform:translateY(10px)}}
+@keyframes shake{20%{transform:translateX(-9px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
