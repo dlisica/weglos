@@ -1,0 +1,12 @@
+<!-- @dsCard group="Scene" height=470 subtitle="How far up he is today" -->
+<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Mountain</title><style>:root{--huge:84px;--question:29px;--name:28px;--text:18px}body{background:var(--snow)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--mist);font-weight:700;font-size:16px;cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
+<div style="position:relative"><svg class="stage" style="height:470px" aria-hidden="true"></svg><div class="pick"></div></div>
+<script>{
+const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
+const box = document.querySelector('.pick'), R = Weglos.RIDES; let rides = [], alt = 0, n = 1, far = false, busy = false;
+const fit = (ms = 0) => { const r = size(), wide = r.width > 700, g = 300 + Math.min(100, r.width * .1), gap = far ? 100 : 250, mx = wide ? .3 : .42; stage.fit({ W: r.width, H: r.height, wide, g, gap, mx, ms: gap / 310, post: Math.min(.9, mx + 145 / r.width), peak: Math.min(.9, (g - gap - 16) / (r.width / 3)) }, ms); };
+stage.v.leave = 1; fit(); addEventListener('resize', () => fit()); stage.place(0); stage.wait(1);
+const run = async i => { if (busy) return; busy = true; if (alt >= Weglos.TOP) { rides = []; alt = 0; } far = false; fit(500); stage.wait(n); n = n % 7 + 1; const from = alt; alt = Math.min(Weglos.TOP, alt + R[i].gain); rides.push({ sky: R[i].sky, from, to: alt }); await stage.arrive(i, alt, n); far = true; fit(750); await stage.overview(rides, Weglos.SUMMITS.some(s => s.alt > from && s.alt <= alt)); busy = false; };
+R.forEach((r, i) => { if (!i) return; const b = document.createElement('button'); b.textContent = `${r.name} +${r.gain}`; b.onclick = () => run(i); box.append(b); }); run(5);
+}</script>
+</body></html>

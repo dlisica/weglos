@@ -2,4 +2,4 @@ One pylon for each question, numbered 1 to 7. The person waits beside it while t
 
 If the top of the pylon is out of view, the sign slides down the post.
 
-The number is decoration: „Frage 3 von 7“ also stands under the answer line, because very small phones have no room for the pylon while the keyboard is open.
+The number is decoration: the seven stations under the answer line carry the same count, because very small phones have no room for the pylon while the keyboard is open.

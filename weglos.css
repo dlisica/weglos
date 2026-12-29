@@ -1,4 +1,4 @@
-/* weglos. One rope, one slope, one colour at a time. Phones first; .wide is set by game.js on landscape screens from 760px. */
+/* weglos. One rope, one slope, one colour at a time. Phones first; .wide is set by game.js on landscape screens from 760px and on phones held sideways. */
 :root{
   color-scheme:light;
   --ink:#14151a; --snow:#ffffff; --red:#d9231a; --mist:#e9edf2; --stone:#5b6270;
@@ -36,7 +36,7 @@ button,input{font:inherit;color:inherit}
 .kicker:empty{display:none}
 [data-phase=end] .alt{font-size:var(--stop,60px);line-height:.98;letter-spacing:-.035em;white-space:nowrap}
 [data-phase=end] .next{margin-top:10px;max-width:24em}
-.tight .next,.short .next{display:none}
+.tight .next,.short:not([data-far]) .next{display:none}
 .tight:not(.wide) .sky{left:var(--beside);top:16px}
 
 /* Text in the snow */
@@ -50,6 +50,12 @@ button,input{font:inherit;color:inherit}
 h2#text{font-size:var(--question);line-height:1.07;letter-spacing:-.012em;text-wrap:balance}
 #end .name{font-size:min(5.6vw,28px);line-height:1.25}
 #end .line{min-height:2.7em}
+
+/* Seven stations: done ones have the colour of their ride, the ring is the question he stands at */
+.stops{display:flex;align-items:center;gap:.3em;height:1.2em}
+.stops i{width:.6em;height:.6em;border-radius:50%;background:#c3cad4}
+.stops .done{width:.78em;height:.78em;border:2px solid var(--ink)}
+.stops .here{width:.9em;height:.9em;border:.24em solid var(--ink);background:var(--snow)}
 
 /* Buttons */
 .go,.quiet{height:60px;padding:0 28px;border:0;border-radius:30px;font-size:21px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transition:background .15s,transform .15s}

@@ -9,6 +9,7 @@ The whole screen is one rope, one slope and one colour. One person travels throu
 - **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it.
 - **One slope.** The snow is where the text stands. There are no cards and no boxes.
 - **One colour.** The sky is a flat field, and each ride brings its own.
+- **One mountain.** After every ride the view pulls back, and the same slope runs from the valley to the Großglockner. It shows how high he is today.
 - **One person.** He waits at a pylon while you type. The ride takes him to the next one, where he gets off and waits again.
 
 ## Rides
@@ -51,7 +52,7 @@ Rides are flat shapes with no outlines, with `ink` for everything mechanical. Th
 
 The game is made for phones first.
 
-| | Phone and upright tablet | Landscape from 760px |
+| | Phone and upright tablet | Landscape from 760px and phones held sideways |
 | --- | --- | --- |
 | Snow and text | Bottom, full width | Lower right |
 | Person and ride | Centre. Left while typing | Left third |
@@ -67,6 +68,7 @@ The text decides how much snow it needs, and the rope takes the rest. On phones 
 | Pick-up | 1.3 s | The empty ride comes up the rope and brakes, he jumps on. On foot he simply starts walking |
 | Trip | 1.9 s | Trees, or rocks above 1,900 m, pass by until the next pylon arrives. The altitude counts along |
 | Sky | 0.8 s | The new colour is pulled in along with the ride |
+| Mountain | 0.75 s, or 1.85 s past a summit | The view pulls back to the whole mountain. Past a summit he then travels the last piece, and a flag goes up |
 | Next question | 1.1 s | He gets off, and the empty ride leaves uphill |
 | Missed question | 2.4 s | An empty bar passes. He jumps for it and misses. Then the sign turns to the next number |
 | Typing | Short | He nods with every key, and the rope trembles |

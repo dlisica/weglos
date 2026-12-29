@@ -3,7 +3,9 @@ export interface Summit { name: string; alt: number; }
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
 export type Sky = 'red' | 'ice' | 'sun' | 'rose' | 'blue' | 'coral' | 'fog';
 export interface Ride { name: string; gain: number; sky: Sky; says: string[]; /** Stays on the snow and doesn't swing. */ on?: 'snow'; draw(on?: boolean): string; }
-export interface Box { W: number; H: number; wide: boolean; /** Height of the snow at the left edge, in px from the top. */ g: number; /** Distance from snow to rope. Rides scale with it. */ gap: number; /** Where the person stands, as a share of the width. */ mx: number; /** Size of the person, 1 is 206px. */ ms: number; /** Pylon position, as a share of the width. */ post: number; }
+export interface Box { W: number; H: number; wide: boolean; /** Height of the snow at the left edge, in px from the top. */ g: number; /** Distance from snow to rope. Rides scale with it. */ gap: number; /** Where the person stands, as a share of the width. */ mx: number; /** Size of the person, 1 is 206px. */ ms: number; /** Pylon position, as a share of the width. */ post: number; /** Place of the Großglockner in the mountain view, as a share of the width. */ peak?: number; /** Left edge and top of the text in the snow. Names of summits stay clear of it. */ text?: [number, number]; }
+/** One finished ride in the mountain view, in metres. */
+export interface Leg { sky: Sky; from: number; to: number; }
 export interface Stage {
   fit(box: Box, ms?: number): void;
   paint(sky: Sky, ms?: number): void;
@@ -20,6 +22,8 @@ export interface Stage {
   wait(n: number): Promise<void>;
   /** The ride picks him up and takes him to the next pylon, where question n waits. 0 is the last stop. */
   arrive(level: Level, altitude: number, n: number): Promise<void>;
+  /** Pull back to the whole mountain. travel: he passed a summit, so show the last piece after pulling back. */
+  overview(rides: Leg[], travel: boolean): Promise<void>;
   /** Put him at a pylon without moving, counted from 0. */
   place(at: number): void;
   finish(levels: Level[], spots: () => number[]): Promise<void>;

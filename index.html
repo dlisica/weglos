@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="weglos.css?v=2">
+<link rel="stylesheet" href="weglos.css?v=3">
 </head>
 <body>
 <main id="game" data-phase="start" data-sky="red">
@@ -37,7 +37,7 @@
         <div class="row"><button class="go" id="yes" type="button">Ja</button><button class="quiet" id="no" type="button">Nein</button></div>
       </div>
       <span class="clock" aria-hidden="true"><i id="left"></i></span>
-      <div class="under" id="under"><p class="notice" id="notice" aria-live="polite"></p><span id="secs"></span><span id="tempo"></span><span id="count"></span></div>
+      <div class="under" id="under"><p class="notice" id="notice" aria-live="polite"></p><span id="secs"></span><span id="tempo"></span><span id="count" class="stops" role="img"></span></div>
     </section>
     <section id="result" hidden>
       <div class="verdict" aria-live="polite"><p class="gain" id="gain"></p><p class="fast" id="fast"></p><p class="name" id="name"></p><p class="line" id="level"></p></div>
@@ -56,9 +56,9 @@
   <p class="line" id="how"></p>
   <div class="row"><button class="go" id="send-card">Teilen</button><button class="quiet" id="close">Schließen</button></div>
 </dialog>
-<script src="questions.js?v=2"></script>
-<script src="rides.js?v=2"></script>
-<script src="scene.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="questions.js?v=3"></script>
+<script src="rides.js?v=3"></script>
+<script src="scene.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

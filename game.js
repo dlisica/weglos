@@ -32,7 +32,7 @@
   const percent = left => Math.min(BONUS, Math.max(0, Math.ceil(left))), extra = (level, left) => Math.round(RIDES[level].gain * percent(left) / 100);
 
   /* State */
-  let q = 0, alt = 0, levels = [], names = [], gains = [], phase = 'start', left = SECONDS, ends = 0, ticking = 0, grace = 0, guess = null, asked = 0, picked = -1, hurried = 0;
+  let q = 0, alt = 0, levels = [], names = [], gains = [], phase = 'start', left = SECONDS, ends = 0, ticking = 0, grace = 0, guess = null, asked = 0, picked = -1, hurried = 0, far = false; // far: the view after an answer has pulled back to the whole mountain
   const game = $('game'), field = $('field'), finger = matchMedia('(pointer:coarse)'), stage = Weglos.stage($('stage'), a => { if (phase === 'ask' || phase === 'result') $('alt').textContent = metres(a); });
   const heights = () => { let a = 0; return gains.map(g => a = Math.min(TOP, a + g)); };
   const paint = sky => { game.dataset.sky = sky; stage.paint(sky); };
@@ -49,23 +49,24 @@
     return above.get(W) ?? H * (W > H ? .46 : H < 600 ? .47 : .53);
   }
   function fit(ms = 650) {
-    const W = game.clientWidth, H = game.clientHeight, wide = W >= 760 && W / H > 1.15, typing = phase === 'ask' && finger.matches, panel = $('panel');
+    const W = game.clientWidth, H = game.clientHeight, wide = W >= 600 && W / H > (W < 760 ? 1.5 : 1.15), typing = phase === 'ask' && finger.matches, panel = $('panel');
     const seen = typing ? visible(W, H) : H;
     game.classList.toggle('wide', wide); game.classList.toggle('tight', typing); game.classList.toggle('short', H < 600); game.classList.toggle('cramped', typing && seen < 300);
     if (phase === 'end') { const a = $('alt'); a.style.setProperty('--stop', '100px'); const room = wide ? W * .5 : W - 2 * panel.offsetLeft; a.style.setProperty('--stop', `${Math.min(100 * room / a.offsetWidth, wide ? H * .135 : Math.min(H * .085, 84)).toFixed(1)}px`); }
     if (phase === 'result') { const e = $('gain'); e.style.fontSize = ''; const room = panel.clientWidth / e.offsetWidth; if (room < 1) e.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(e).fontSize) * room)}px`; }
     const x = panel.offsetLeft, tall = panel.offsetHeight, foot = typing ? 8 : wide ? Math.max(20, Math.min(96, H * .08)) : Math.max(18, Math.min(H * .034, 40)), air = typing ? 12 : wide ? Math.max(16, H * .04) : 22;
     const g = Math.max(air + 60, seen - foot - tall - air + x * SLOPE), top = Math.min(Math.max(8, g - x * SLOPE + air), typing ? seen - foot - tall : H);
-    const now = [phase, W, H, wide, Math.round(g), Math.round(top)].join(); if (now === laid) return; laid = now;
+    const now = [phase, far, W, H, wide, Math.round(g), Math.round(top)].join(); if (now === laid) return; laid = now;
     panel.style.transition = ms && last === phase ? `top ${ms}ms cubic-bezier(.65,0,.35,1)` : 'none'; last = phase; panel.style.top = `${top}px`;
     let gap; if (phase === 'start') gap = wide ? Math.min(160 * W * .6 / 390 + 16, g - W * .58 * SLOPE - 40) : Math.min(290 * W / 390, g - W * .86 * SLOPE - 36);
     else if (phase === 'end') gap = HEIGHT * (wide ? Math.min(W / 2300, H / 1300) : W / 1440);
     else if (typing) gap = wide ? Math.max(70, g - 92 - W * .06) : HEIGHT * Math.max(.3, Math.min(1.25, (g - 16) / 238));
+    else if (far) gap = Math.max(wide ? 70 : 56, Math.min(HEIGHT * (wide ? Math.min(W / 2500, H / 1500) : W / 1180), g - .9 * W * SLOPE - 16, wide ? H : g - (x + 190) * SLOPE - 104));
     else gap = Math.min(g - place() * W * SLOPE - (wide ? H * (H < 600 ? .17 : .215) : H < 600 ? 62 : 104 + W * .1), HEIGHT * (wide ? H / 640 : Math.min(W / 335, 1.9)));
-    gap = Math.max(50, gap); game.classList.toggle('high', (phase === 'end' ? g - gap : g) - W * .92 * SLOPE < 90);
+    gap = Math.max(50, gap); game.classList.toggle('high', (phase === 'end' || far ? g - gap : g) - W * .92 * SLOPE < 90);
     /* The person: beside the altitude while typing, in the middle of the scene otherwise. On the start screen he waits below the name */
     const s = gap / HEIGHT, at = phase === 'start' ? (wide ? .69 : .8) : typing && !wide ? (74 * s + 14) / W : place(), size = phase === 'start' ? (wide ? Math.min(1.1, H / 900, (gap - 20) / 200) : Math.min(.72 * W / 390, gap / 380)) : s;
-    stage.fit({ W, H, wide, g, gap, mx: at, ms: size, post: typing && !wide ? .82 : Math.min(.9, at + 150 * s / W) }, ms);
+    stage.fit({ W, H, wide, g, gap, mx: at, ms: size, post: typing && !wide ? .82 : Math.min(.9, at + 150 * s / W), peak: Math.min(.9, (g - gap - 16) / (W * SLOPE)), text: [x, top] }, ms);
     game.style.setProperty('--beside', `${Math.round(at * W + 58 * s)}px`);
     if (phase === 'end') [...$('taps').children].forEach((b, i) => { const at = spots()[i] * W; b.style.left = `${at}px`; b.style.top = `${g - gap - at * SLOPE - 6}px`; b.style.height = `${gap + 12}px`; b.style.width = `${(wide ? .13 : .137) * W}px`; });
   }
@@ -74,7 +75,7 @@
   const pin = () => { if (scrollY) scrollTo(0, 0); const off = vv && vv.scale < 1.05 ? vv.offsetTop : 0; game.style.transform = off > .5 ? `translateY(${off}px)` : ''; };
 
   function show(name, ms) {
-    phase = name; game.dataset.phase = name; for (const id of ['start', 'ask', 'result', 'end']) $(id).hidden = id !== name; $('taps').hidden = name !== 'end'; if (name !== 'end') $('kicker').textContent = '';
+    phase = name; game.dataset.phase = name; far = false; delete game.dataset.far; for (const id of ['start', 'ask', 'result', 'end']) $(id).hidden = id !== name; $('taps').hidden = name !== 'end'; if (name !== 'end') $('kicker').textContent = '';
     if (name === 'ask' || name === 'result') $('alt').textContent = metres(stage.v.alt); fit(ms);
   }
 
@@ -93,8 +94,15 @@
   const to = s => `zum ${s.name.replace('Hoher', 'Hohen')}`;
   function next(before = alt) { const n = upcoming(alt), p = passed(alt), fresh = p && p.alt > before; $('next').textContent = `${fresh ? p.name + ' geschafft.\n' : ''}${n ? `${n.name}: noch ${metres(n.alt - alt)}` : ''}`; }
 
+  /* Seven stations in place of "Frage 3 von 7": done ones have the colour of their ride */
+  function stops() { $('count').setAttribute('aria-label', `Frage ${q + 1} von ${Q.length}`); $('count').replaceChildren(...Q.map((_, i) => { const e = el('i', i === q ? 'here' : i < q ? 'done' : ''); if (i < q) e.style.background = SKY[RIDES[levels[i]].sky]; return e; })); }
+  /* After the ride: how far is he on the whole mountain? */
+  function pullBack(before) {
+    const hs = heights(), p = passed(alt); far = true; game.dataset.far = ''; fit(750); const round = levels, count = levels.length;
+    stage.overview(levels.map((l, i) => ({ sky: RIDES[l].sky, from: hs[i - 1] ?? 0, to: hs[i] })), !!p && p.alt > before).then(() => { if (phase === 'result' && levels === round && levels.length === count) next(before); });
+  }
   function ask(time = SECONDS + READ, typed = '', ms) {
-    left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('ask').classList.remove('guess'); $('suggest').style.minHeight = ''; $('notice').textContent = ''; $('count').textContent = `Frage ${q + 1} von ${Q.length}`; next();
+    left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('ask').classList.remove('guess'); $('suggest').style.minHeight = ''; $('notice').textContent = ''; stops(); next();
     $('suggest').hidden = true; $('form').hidden = false; show('ask', ms); field.focus({ preventScroll: true }); pin(); paint('ice'); stage.wait(q + 1); start();
   }
   function say(text) { $('notice').textContent = text; const f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); field.select(); stage.jerk(); }
@@ -118,7 +126,7 @@
     if (phase !== 'ask') return; hold(); clearTimeout(grace); field.blur(); const level = answer ? answer[1] : 0, before = alt, r = RIDES[level], fast = extra(level, left), gain = r.gain + fast, says = r.says[levels.filter(l => l === level).length % r.says.length];
     levels.push(level); names.push(answer ? answer[0] : ''); gains.push(gain); alt = Math.min(TOP, alt + gain);
     $('gain').textContent = answer ? `+${metres(gain)}` : 'Zeit ist um.'; $('fast').textContent = fast ? `davon ${metres(fast)} fürs Tempo` : ''; $('gain').classList.toggle('quietly', !answer); $('name').textContent = answer ? answer[0] : `Du bleibst auf ${metres(alt)}.`; $('level').textContent = answer ? `${r.name}. ${says}` : says;
-    $('on').textContent = over() ? 'Zum Ergebnis' : 'Weiter'; if (r.gain) $('next').textContent = ''; show('result'); game.dataset.sky = r.sky; const round = levels, count = levels.length; stage.arrive(level, alt, over() ? 0 : q + 2).then(() => { if (phase === 'result' && levels === round && levels.length === count) next(before); }); $('on').focus({ preventScroll: true });
+    $('on').textContent = over() ? 'Zum Ergebnis' : 'Weiter'; if (r.gain) $('next').textContent = ''; show('result'); game.dataset.sky = r.sky; const round = levels, count = levels.length; stage.arrive(level, alt, over() ? 0 : q + 2).then(() => { if (phase === 'result' && levels === round && levels.length === count) pullBack(before); }); $('on').focus({ preventScroll: true });
   }
 
   /* Result: the round as seven rides on one rope */

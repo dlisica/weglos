@@ -112,14 +112,14 @@ The look is called Am Seil: one rope, one slope and one colour at a time. One pe
 | Screen | What it shows |
 | --- | --- |
 | Start | The six letters of weglos hanging on the rope, with the person waiting below, and the rules in two sentences |
-| Question | The person waiting at the numbered pylon, question, answer line, clock and the speed bonus counting down |
-| Answer | The ride picking him up and the trip to the next pylon, metres gained, how much of them came from speed, official answer, one dry remark and the next summit |
+| Question | The person waiting at the numbered pylon, question, answer line, clock, the speed bonus counting down and seven stations that show the question he is at |
+| Answer | The ride picking him up and the trip to the next pylon, metres gained, how much of them came from speed, official answer and one dry remark. Then the view pulls back to the whole mountain: his height today, the summits passed, the next one and the Großglockner |
 | Missed question | An empty bar that passes without stopping; he stays at the same pylon |
 | Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer |
 | Sharing | A square picture with rides and altitude, without any answers |
 
 - **Phones first:** the person, question, answer line and clock stay in the upper half, above the keyboard. They do not move when the keyboard opens, closes or comes back, and a tap anywhere brings the keyboard back.
-- **Wide screens:** in landscape from 760px, the text moves to the lower right and the ride to the left.
+- **Wide screens:** in landscape from 760px, and on phones held sideways, the text moves to the lower right and the ride to the left.
 
 The playable game covers one fixed round. It still keeps the answer list in the browser, saves nothing and shares only the picture, so R2, R3, R8 and R10 to R14 are open.
 
@@ -134,7 +134,7 @@ The POC is a mobile website with 14 requirements. If time runs short, drop R8 an
 | R3 | 30 seconds per question after 3 seconds to read, timed by the server | Changing the phone’s clock has no effect on the time or the speed bonus |
 | R4 | Free text answers, with retries until time is up | The first accepted answer counts and ends the question |
 | R5 | „Meinst du …?“ for typos | The clock keeps running, the text field locks, the phone keyboard stays open and no metres are shown |
-| R6 | Feedback after each answer | Level, metres gained, the part earned by speed and the new altitude are visible |
+| R6 | Feedback after each answer | Level, metres gained, the part earned by speed, the new altitude and its place on the whole mountain are visible |
 | R7 | Result screen | It shows altitude, last summit, metres to the next one and all seven levels |
 | R8 | Answers worth knowing | After finishing, players see three rare answers per question |
 | R9 | Sharing without spoilers | One tap opens the phone’s share menu with picture, text and link |
