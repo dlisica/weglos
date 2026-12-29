@@ -112,7 +112,7 @@ The look is called Am Seil: one rope, one slope and one colour at a time. One pe
 | Screen | What it shows |
 | --- | --- |
 | Start | The six letters of weglos hanging on the rope, with the person waiting below, what the game is, one example with a common and a rare answer, and the rules without percentages. The example question must never be in a round |
-| Question | The person waiting at his altitude with the next summit ahead, question, answer line, clock, the speed bonus counting down and seven stations that show the question he is at |
+| Question | The person waiting at his altitude with the next summit ahead, question, answer line, clock, the speed bonus counting down and the question number, such as „Frage 3/7“ |
 | Answer | The ride picking him up and the trip to his new altitude, about 5 seconds for every ride, so more metres mean a longer road and a faster ride, metres gained, how much of them came from speed, official answer, one dry remark and the next summit |
 | Missed question | An empty bar that passes without stopping; he stays where he is |
 | Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer |

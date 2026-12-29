@@ -1,8 +1,8 @@
 Two views of the same mountain. The player switches between them with one button, during a question and after an answer.
 
-**Close to him** is the default. The camera follows him, and you see the part he is on: the next summit, the altitude signs every 100 m and the end of his track.
+**Close to him** is the default. The camera follows him, and you see the part he is on: the next summit and the altitude signs every 100 m.
 
-**The whole mountain** runs from the valley on the left to the Großglockner, where the rope ends. The coloured track in the snow is the round so far, one piece for each ride in the colour of its sky.
+**The whole mountain** runs from the valley on the left to the Großglockner, where the rope ends.
 
 In both views every place is true to scale. The nine other summits are small peaks, and a red-white-red flag goes up on each one he passes. Only the next summit is named, plus the Großglockner when it is in view. An arrow means the summit is further on than the picture shows.
 

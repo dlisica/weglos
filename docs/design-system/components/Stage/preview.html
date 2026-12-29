@@ -4,8 +4,8 @@
 <script>{
 const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
 const fit = () => { const r = size(); stage.fit({ W: r.width, H: r.height, wide: r.width > 700, g: 430 + Math.min(110, r.width * .1), gap: 290, mx: r.width > 700 ? .3 : .42, ms: 290 / 310 }, 0); };
-stage.v.leave = 1; fit(); addEventListener('resize', fit); stage.place(0, []); stage.wait(); const box = document.querySelector('.pick'); let rides = [], alt = 0;
-const run = i => { stage.wait(); if (alt >= Weglos.TOP) { alt = 0; rides = []; stage.place(0, []); } const r = Weglos.RIDES[i], from = alt; alt = Math.min(Weglos.TOP, alt + r.gain); rides.push({ sky: r.sky, from, to: alt }); stage.arrive(i, alt, rides); [...box.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); };
+stage.v.leave = 1; fit(); addEventListener('resize', fit); stage.place(0); stage.wait(); const box = document.querySelector('.pick'); let alt = 0;
+const run = i => { stage.wait(); if (alt >= Weglos.TOP) { alt = 0; stage.place(0); } const r = Weglos.RIDES[i]; alt = Math.min(Weglos.TOP, alt + r.gain); stage.arrive(i, alt); [...box.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); };
 Weglos.RIDES.forEach((r, i) => { const b = document.createElement('button'); b.textContent = i ? `${r.name} +${r.gain}` : r.name; b.onclick = () => run(i); box.append(b); }); run(5);
 }</script>
 </body></html>

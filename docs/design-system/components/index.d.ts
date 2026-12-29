@@ -4,8 +4,6 @@ export type Level = 0 | 1 | 2 | 3 | 4 | 5;
 export type Sky = 'red' | 'ice' | 'sun' | 'rose' | 'blue' | 'coral' | 'fog';
 export interface Ride { name: string; gain: number; sky: Sky; says: string[]; /** Stays on the snow and doesn't swing. */ on?: 'snow'; draw(on?: boolean): string; }
 export interface Box { W: number; H: number; wide: boolean; /** Height of the snow at the left edge, in px from the top. */ g: number; /** Distance from snow to rope. Rides scale with it. */ gap: number; /** Where the person stands, as a share of the width. */ mx: number; /** Size of the person, 1 is 206px. */ ms: number; /** Show the whole mountain instead of the part around him. */ whole?: boolean; /** Name the metres to go beside the next summit. */ tell?: boolean; /** Left edge and top of the text in the snow. Names of summits stay clear of it. */ text?: [number, number]; }
-/** One finished ride of the round, in metres. */
-export interface Leg { sky: Sky; from: number; to: number; }
 export interface Stage {
   fit(box: Box, ms?: number): void;
   paint(sky: Sky, ms?: number): void;
@@ -20,10 +18,10 @@ export interface Stage {
   hurry(): void;
   /** Get off and wait for the next question. */
   wait(): Promise<void>;
-  /** The ride picks him up and takes him to his new altitude. rides is the round so far, drawn as a track. */
-  arrive(level: Level, altitude: number, rides: Leg[]): Promise<void>;
+  /** The ride picks him up and takes him to his new altitude. */
+  arrive(level: Level, altitude: number): Promise<void>;
   /** Put him at an altitude without a trip. */
-  place(altitude: number, rides: Leg[]): void;
+  place(altitude: number): void;
   finish(levels: Level[], spots: () => number[]): Promise<void>;
   /** Highlight one ride of the finished round, or -1 for all. */
   choose(i: number): void;

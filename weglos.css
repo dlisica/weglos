@@ -72,12 +72,6 @@ h2#text{font-size:var(--question);line-height:1.07;letter-spacing:-.012em;text-w
 #end .name{font-size:min(5.6vw,28px);line-height:1.25}
 #end .line{min-height:2.7em}
 
-/* Seven stations: done ones have the colour of their ride, the ring is the question he stands at */
-.stops{display:flex;align-items:center;gap:.3em;height:1.2em}
-.stops i{width:.6em;height:.6em;border-radius:50%;background:#c3cad4}
-.stops .done{width:.78em;height:.78em;border:2px solid var(--ink)}
-.stops .here{width:.9em;height:.9em;border:.24em solid var(--ink);background:var(--snow)}
-
 /* Buttons */
 .go,.quiet{height:60px;padding:0 28px;border:0;border-radius:30px;font-size:21px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transition:background .15s,transform .15s}
 .go{background:var(--ink);color:var(--snow)}

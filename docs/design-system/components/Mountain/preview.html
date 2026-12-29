@@ -3,9 +3,9 @@
 <div style="position:relative"><svg class="stage" style="height:470px" aria-hidden="true"></svg><div class="pick"></div></div>
 <script>{
 const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
-const box = document.querySelector('.pick'), H = [313, 438, 1563, 2126], K = ['ice', 'sun', 'coral', 'rose'], rides = H.map((to, i) => ({ sky: K[i], from: H[i - 1] || 0, to })); let whole = false;
+const box = document.querySelector('.pick'); let whole = false;
 const fit = (ms = 0) => { const r = size(), wide = r.width > 700, g = 300 + Math.min(100, r.width * .1), gap = whole ? 100 : 230, mx = wide ? .3 : .42; stage.fit({ W: r.width, H: r.height, wide, g, gap, mx, ms: gap / 310, whole }, ms); };
-stage.v.leave = 1; stage.paint('ice'); fit(); addEventListener('resize', () => fit()); stage.place(2126, rides); stage.wait();
+stage.v.leave = 1; stage.paint('ice'); fit(); addEventListener('resize', () => fit()); stage.place(2126); stage.wait();
 const all = [['Näher heran', false], ['Ganzer Berg', true]].map(([t, w]) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', w === whole); b.onclick = () => { whole = w; fit(700); all.forEach(o => o.setAttribute('aria-pressed', o === b)); }; box.append(b); return b; });
 }</script>
 </body></html>

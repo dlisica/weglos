@@ -96,12 +96,9 @@
   const to = s => `zum ${s.name.replace('Hoher', 'Hohen')}`;
   function next(before = alt) { const n = upcoming(alt), p = passed(alt), fresh = p && p.alt > before; $('next').textContent = `${fresh ? p.name + ' geschafft.\n' : ''}${n ? `${n.name}: noch ${metres(n.alt - alt)}` : ''}`; }
 
-  /* Seven stations in place of "Frage 3 von 7": done ones have the colour of their ride */
-  function stops() { $('count').setAttribute('aria-label', `Frage ${q + 1} von ${Q.length}`); $('count').replaceChildren(...Q.map((_, i) => { const e = el('i', i === q ? 'here' : i < q ? 'done' : ''); if (i < q) e.style.background = SKY[RIDES[levels[i]].sky]; return e; })); }
-  /* The round so far, in metres, for the track in the snow */
-  const rides = () => { const hs = heights(); return levels.map((l, i) => ({ sky: RIDES[l].sky, from: hs[i - 1] ?? 0, to: hs[i] })); };
+  const count = () => { $('count').textContent = `Frage ${q + 1}/${Q.length}`; $('count').setAttribute('aria-label', `Frage ${q + 1} von ${Q.length}`); };
   function ask(time = SECONDS + READ, typed = '', ms) {
-    left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('ask').classList.remove('guess'); $('suggest').style.minHeight = ''; $('notice').textContent = ''; stops(); next();
+    left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('ask').classList.remove('guess'); $('suggest').style.minHeight = ''; $('notice').textContent = ''; count(); next();
     $('suggest').hidden = true; $('form').hidden = false; show('ask', ms); field.focus({ preventScroll: true }); pin(); paint('ice'); stage.wait(); start();
   }
   function say(text) { $('notice').textContent = text; const f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); field.select(); stage.jerk(); }
@@ -125,7 +122,7 @@
     if (phase !== 'ask') return; hold(); clearTimeout(grace); field.blur(); const level = answer ? answer[1] : 0, before = alt, r = RIDES[level], fast = extra(level, left), gain = r.gain + fast, says = r.says[levels.filter(l => l === level).length % r.says.length];
     levels.push(level); names.push(answer ? answer[0] : ''); gains.push(gain); alt = Math.min(TOP, alt + gain);
     $('gain').textContent = answer ? `+${metres(gain)}` : 'Zeit ist um.'; $('fast').textContent = fast ? `davon ${metres(fast)} fürs Tempo` : ''; $('gain').classList.toggle('quietly', !answer); $('name').textContent = answer ? answer[0] : `Du bleibst auf ${metres(alt)}.`; $('level').textContent = answer ? `${r.name}. ${says}` : says;
-    $('on').textContent = over() ? 'Zum Ergebnis' : 'Weiter'; if (r.gain) $('next').textContent = ''; show('result'); game.dataset.sky = r.sky; const round = levels, count = levels.length; stage.arrive(level, alt, rides()).then(() => { if (phase === 'result' && levels === round && levels.length === count) next(before); }); $('on').focus({ preventScroll: true });
+    $('on').textContent = over() ? 'Zum Ergebnis' : 'Weiter'; if (r.gain) $('next').textContent = ''; show('result'); game.dataset.sky = r.sky; const round = levels, count = levels.length; stage.arrive(level, alt).then(() => { if (phase === 'result' && levels === round && levels.length === count) next(before); }); $('on').focus({ preventScroll: true });
   }
 
   /* Result: the round as seven rides on one rope */
@@ -180,7 +177,7 @@
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ q, levels, names, gains, phase, left: ticking ? (ends - performance.now()) / 1000 : left, typed: field.value }));
   const restore = d => {
     if (!d?.levels || d.phase === 'start') return; levels = d.levels.map(Number); names = d.names ?? levels.map(() => ''); gains = d.gains ?? levels.map(l => RIDES[l].gain); q = d.q; alt = heights().at(-1) ?? 0; stage.put('alt', alt); 
-    if (d.phase !== 'end') stage.place(alt, rides());
+    if (d.phase !== 'end') stage.place(alt);
     if (d.phase === 'end' || (d.phase === 'result' && over())) return finish(0); if (d.phase === 'result') { q = levels.length; return ask(); } ask(Math.max(5, d.left), d.typed, 0);
   };
   hot?.ready ? hot.ready(restore) : restore(hot?.data);
