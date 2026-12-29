@@ -29,7 +29,7 @@ The five rarity levels are five ways up. The rarer the answer, the better the ri
 
 Every second left on the clock adds 1 % to the climb of the ride, up to 25 %. The clock starts 3 seconds after the question appears. Until then nothing can be typed or sent. After that it never stops, also not during „Meinst du …?“. A Gondel with 15 seconds left brings 650 m plus 98 m. The bonus always stays smaller than the step to the next ride, so a rarer answer always wins.
 
-The player reads the rule once on the start screen. While they type, the bonus counts down under the answer line. After the answer, the metres show how much of them came from speed.
+The start screen only says that faster answers climb higher, without numbers. While they type, the bonus counts down under the answer line. After the answer, the metres show how much of them came from speed.
 
 Levels 1 to 5 have three remarks each, so a round rarely repeats one. All of them are in `rides.js`.
 
@@ -86,8 +86,9 @@ Write like a dry, friendly hut landlord: short, and never trying to be funny. Th
 
 | Moment | Text |
 | --- | --- |
-| Start | Je seltener deine Antwort, desto besser fährst du. |
-| Speed rule | Jede Sekunde, die übrig bleibt, bringt 1 % extra, höchstens 25 %. |
+| Start | Je seltener deine Antwort, desto höher kommst du. |
+| Example | Zum Beispiel: Nenne eine Mehlspeise. |
+| Speed rule | Wer schneller ist, kommt noch höher. |
 | Reading time | Uhr startet gleich |
 | Speed bonus | davon 98 m fürs Tempo |
 | Not on the list | Steht nicht auf unserer Liste. Probier was anderes. |

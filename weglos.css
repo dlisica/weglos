@@ -56,7 +56,18 @@ button,input{font:inherit;color:inherit}
 .name{font-size:var(--name);line-height:1.12;margin-top:9px;text-wrap:balance}
 .line{font-size:var(--text);font-weight:500;line-height:1.35;margin-top:4px;text-wrap:pretty}
 .lead{font-size:min(6.6vw,32px);line-height:1.1;max-width:13.6em}
-#start .line{margin-top:14px;max-width:24em}
+#start .line{margin-top:12px;max-width:24em}
+
+/* Start screen: what the game is, with one answer everybody gives and one that hardly anybody gives */
+.what{font-size:var(--text);line-height:1.2;margin-bottom:4px}
+.sample{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;width:100%;max-width:30em;margin-top:14px;font-size:min(4.2vw,19px);line-height:1.15}
+.sample p{grid-column:1/-1;font-weight:500;margin-bottom:8px}
+.sample figure{margin:0;font-weight:600}
+.sample svg{display:block;width:100%;max-height:min(15vh,150px);margin-bottom:5px}
+.sample b{display:block;font-size:1.5em;letter-spacing:-.02em}
+@media(max-height:700px){.sample svg{max-height:11.5vh}#start{--text:16px}#start .go{margin-top:14px;height:54px}}
+.short .sample svg,.short.wide .sample{display:none} /* no room: the words alone, or on phones held sideways only the rule */
+.wide .sample{font-size:clamp(17px,2.5vh,25px)}
 h2#text{font-size:var(--question);line-height:1.07;letter-spacing:-.012em;text-wrap:balance}
 #end .name{font-size:min(5.6vw,28px);line-height:1.25}
 #end .line{min-height:2.7em}

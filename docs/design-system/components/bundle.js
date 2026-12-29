@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format": 4, "namespace": "Weglos", "components": [{"name": "Wordmark"}, {"name": "Person"}, {"name": "Stage"}, {"name": "Mountain"}, {"name": "Ride"}, {"name": "Pylon"}, {"name": "Button"}, {"name": "ViewSwitch"}, {"name": "AnswerLine"}, {"name": "Stations"}, {"name": "Suggestion"}, {"name": "Verdict"}, {"name": "SkyLabel"}, {"name": "RoundRope"}, {"name": "ShareCard"}]} */
+/* @ds-bundle: {"format": 4, "namespace": "Weglos", "components": [{"name": "Wordmark"}, {"name": "Example"}, {"name": "Person"}, {"name": "Stage"}, {"name": "Mountain"}, {"name": "Ride"}, {"name": "Pylon"}, {"name": "Button"}, {"name": "ViewSwitch"}, {"name": "AnswerLine"}, {"name": "Stations"}, {"name": "Suggestion"}, {"name": "Verdict"}, {"name": "SkyLabel"}, {"name": "RoundRope"}, {"name": "ShareCard"}]} */
 /* weglos: the numbers of the climb and every drawing in the game. No image files: each ride is SVG text.
    Origin (0,0) is the point where the ride holds the rope, 310 units above the snow. */
 window.Weglos = (() => {

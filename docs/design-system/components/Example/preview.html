@@ -1,0 +1,11 @@
+<!-- @dsCard group="Brand" height=300 subtitle="The whole idea in two answers" -->
+<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Example</title><style>:root{--huge:84px;--question:29px;--name:28px;--text:18px}body{background:var(--snow)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--mist);font-weight:700;font-size:16px;cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
+<style>.sample svg{max-height:110px!important}.sample{max-width:380px}</style><div class="demo"><div class="sample">
+        <p>Zum Beispiel: Nenne eine Mehlspeise.</p>
+        <figure><svg data-ride="1" viewBox="0 0 250 176" preserveAspectRatio="xMinYMid" aria-hidden="true"></svg><figcaption>Apfelstrudel <b>+100&nbsp;m</b></figcaption></figure>
+        <figure><svg data-ride="5" viewBox="0 0 250 176" preserveAspectRatio="xMinYMid" aria-hidden="true"></svg><figcaption>Besoffener Kapuziner <b>+900&nbsp;m</b></figcaption></figure>
+      </div></div>
+<script>{
+for (const e of document.querySelectorAll('[data-ride]')) { const level = +e.dataset.ride; e.innerHTML = `<path d="M0 0H250V93L0 176Z" fill="${Weglos.SKY[Weglos.RIDES[level].sky]}"/><path d="M0 64L250 -19" stroke="#14151a" stroke-width="3"/><g transform="translate(128 21.500) scale(.367)">${Weglos.ride(level)}</g>`; }
+}</script>
+</body></html>

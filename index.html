@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>weglos</title>
-<meta name="description" content="Das tägliche Quiz bis zum Großglockner. Je seltener deine Antwort, desto besser fährst du.">
+<meta name="description" content="Das Österreich-Quiz: Je seltener deine Antwort, desto höher kommst du. Sieben Fragen bis zum Großglockner.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="weglos.css?v=6">
+<link rel="stylesheet" href="weglos.css?v=7">
 </head>
 <body>
 <main id="game" data-phase="start" data-sky="red">
@@ -27,8 +27,14 @@
   <div id="panel">
     <section id="start">
       <h1 class="unseen">weglos</h1>
-      <p class="lead">Je seltener deine Antwort, desto besser fährst du.</p>
-      <p class="line">Sieben Fragen bis zum Glockner.<br>Jede Sekunde, die übrig bleibt, bringt 1&nbsp;% extra, höchstens 25&nbsp;%.</p>
+      <p class="what">Das Österreich-Quiz</p>
+      <p class="lead">Je seltener deine Antwort, desto höher kommst du.</p>
+      <div class="sample">
+        <p>Zum Beispiel: Nenne eine Mehlspeise.</p>
+        <figure><svg data-ride="1" viewBox="0 0 250 176" preserveAspectRatio="xMinYMid" aria-hidden="true"></svg><figcaption>Apfelstrudel <b>+100&nbsp;m</b></figcaption></figure>
+        <figure><svg data-ride="5" viewBox="0 0 250 176" preserveAspectRatio="xMinYMid" aria-hidden="true"></svg><figcaption>Besoffener Kapuziner <b>+900&nbsp;m</b></figcaption></figure>
+      </div>
+      <p class="line">Sieben Fragen bis zum Großglockner.<br>Wer schneller ist, kommt noch höher.</p>
       <button class="go" id="go">Einsteigen</button>
     </section>
     <section id="ask" hidden>
@@ -61,9 +67,9 @@
   <p class="line" id="how"></p>
   <div class="row"><button class="go" id="send-card">Teilen</button><button class="quiet" id="close">Schließen</button></div>
 </dialog>
-<script src="questions.js?v=6"></script>
-<script src="rides.js?v=6"></script>
-<script src="scene.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="questions.js?v=7"></script>
+<script src="rides.js?v=7"></script>
+<script src="scene.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

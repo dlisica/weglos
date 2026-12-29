@@ -156,6 +156,8 @@
   $('close').onclick = () => $('card').close(); $('card').onclick = e => { if (e.target === $('card')) $('card').close(); };
 
   function begin() { q = 0; whole = false; alt = 0; levels = []; names = []; gains = []; stage.clear(); stage.put('alt', 0); ask(); }
+  /* The example on the start screen: two answers and what picks him up for them */
+  for (const e of document.querySelectorAll('[data-ride]')) { const level = +e.dataset.ride; e.innerHTML = `<path d="M0 0H250V93L0 176Z" fill="${SKY[RIDES[level].sky]}"/><path d="M0 64L250 -19" stroke="#14151a" stroke-width="3"/><g transform="translate(128 21.500) scale(.367)">${Weglos.ride(level)}</g>`; }
   $('go').onclick = $('again').onclick = begin;
   $('form').onsubmit = e => { e.preventDefault(); submit(); };
   /* A tap outside the field must not take the focus away (that closes the phone keyboard), and brings it back if it is gone */
