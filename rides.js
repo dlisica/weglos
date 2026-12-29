@@ -1,63 +1,71 @@
-/* weglos: the numbers of the climb and every drawing in the game. No image files: each ride is SVG text.
+/* weglos: the numbers of the climb and every figure in the game.
+   Each figure is one picture in art/, drawn from the same small model. BOX says where it sits: left, top, width, height.
    Origin (0,0) is the point where the ride holds the rope, 310 units above the snow. */
 window.Weglos = (() => {
   const TOP = 3798, metres = n => `${Math.round(n).toLocaleString('de-AT').replace(/[\s\u00a0\u202f]/g, '.')}\u00a0m`;
   const SUMMITS = [['Hermannskogel', 542], ['Geschriebenstein', 884], ['Schöckl', 1445], ['Ötscher', 1893], ['Schneeberg', 2076], ['Grimming', 2351], ['Hoher Dachstein', 2995], ['Piz Buin', 3312], ['Großvenediger', 3657], ['Großglockner', TOP]].map(([name, alt]) => ({ name, alt }));
-  const INK = '#14151a', SNOW = '#ffffff', RED = '#e8291c', DRED = '#b81a12', YELLOW = '#ffc21a', BLUE = '#1d4ed8', PINE = '#0c5a45', SKIN = '#f3b48c', GLASS = '#d5ecff';
-  const HEIGHT = 310, SLOPE = 1 / 3;
+  const INK = '#16202b', SNOW = '#ffffff', RED = '#e24d2b', ROPE = '#272e36', LOUD = "'Special Gothic Expanded One', 'Arial Black', sans-serif", TYPE = "'Special Gothic', Arial, sans-serif";
+  const HEIGHT = 310, SLOPE = 1 / 3, STEPS = 12;
+  const ART = window.WEGLOS_ART ?? (document.currentScript?.src ?? '').replace(/[^/]*$/, '') + 'art/'; // the folder with the pictures: beside this file
+  const BOX = {
+    'chair-empty': [-63.5, -1.5, 102.7, 235.4], 'chair-shade': [14.0, 185.0, 181.0, 115.0], chair: [-63.5, -1.5, 203.5, 258.1], clip: [-21.8, -13.2, 43.5, 26.5],
+    fir0: [-34.5, 189.1, 112.3, 135.0], fir1: [-31.8, 210.0, 96.8, 111.8], fir2: [-36.4, 173.6, 124.1, 152.3], 'gondola-empty': [-93.1, -2.3, 186.2, 284.2],
+    'gondola-shade': [-60.0, 185.0, 279.0, 154.0], gondola: [-93.1, -2.3, 186.2, 284.2], 'goods-empty': [-156.5, -1.9, 313.1, 288.5], 'goods-shade': [-97.0, 186.0, 304.0, 156.0],
+    goods: [-156.5, -1.9, 313.1, 303.8], grip: [-34.0, -25.7, 67.7, 44.0], 'letter-e': [-32.1, -0.9, 64.1, 90.9], 'letter-g': [-33.0, -0.9, 65.3, 101.5],
+    'letter-l': [-17.4, -0.9, 34.7, 69.7], 'letter-o': [-32.4, -0.9, 65.0, 90.6], 'letter-s': [-30.9, -0.9, 61.5, 90.9], 'letter-w': [-44.2, -0.9, 88.2, 92.4],
+    'man-shade': [-22.0, 245.0, 145.0, 72.0], peak0: [-82.7, 252.7, 140.9, 79.5], peak1: [-54.5, 252.7, 93.6, 76.4], post: [-37.1, -7.5, 230.4, 318.8],
+    rock0: [-58.2, 250.9, 105.9, 75.9], rock1: [-50.5, 265.5, 91.4, 62.7], sign3: [-36.6, 54.1, 73.1, 40.8], sign5: [-53.2, 54.1, 106.2, 40.8],
+    still: [-55.0, 98.8, 112.3, 210.8], 'tbar-empty': [-18.5, 8.1, 33.1, 196.2], 'tbar-shade': [-144.0, 186.0, 340.0, 177.0], tbar: [-164.6, 8.1, 208.5, 350.4],
+    top: [-145.0, 209.5, 255.5, 129.5], walk: [-55.0, 98.8, 112.31, 216.92], snow: [0, 228, 1171.5, 208] };
+  const HILL = 1169.6; // the hill repeats after this many units
 
-  const head = (x, y, hat, r = 16) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${SKIN}"/><path d="M${x - r - 1} ${y - 2}a${r + 1} ${r + 1} 0 0 1 ${2 * r + 2} 0z" fill="${hat}"/><rect x="${x - r - 2}" y="${y - 5}" width="${2 * r + 4}" height="7" rx="3.5" fill="${SNOW}"/><circle cx="${x}" cy="${y - r - 4}" r="5" fill="${SNOW}"/>`;
-  const line = (d, w, c = INK, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-  const grip = line('M-20 6.7L20 -6.7', 13);
+  const file = name => ART[name] ?? `${ART}${name}.webp`; // ART can also be a list of the pictures by name
+  const art = (name, more = '') => { const [x, y, w, h] = BOX[name]; return `<image href="${file(name)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" decoding="sync" ${more}/>`; };
+  /* All pictures are fetched before the first ride, so nothing pops up late */
+  const ready = Promise.all(Object.keys(BOX).map(name => new Promise(done => { const i = new Image(); i.onload = i.onerror = () => done(i); i.src = file(name); BOX[name].img = i; }))), picture = name => BOX[name].img;
 
-  /* One person plays the whole round: yellow hat, green jacket, red rucksack, blue skis. Everything below draws him.
-     On foot the skis are strapped to the rucksack; every ride has a place for them. */
-  const DRESS = { hat: YELLOW, coat: PINE, sleeve: '#0a4636', bag: '#cf2015', ski: '#1747d1' };
-  const skis = (x1, y1, x2, y2, gap = 9) => line(`M${x1} ${y1}L${x2} ${y2}`, 6.5, DRESS.ski) + line(`M${x1 + gap} ${y1}L${x2 + gap} ${y2}`, 6.5, '#0f349c');
-  const bag = (x, y, w = 36, h = 56, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect width="${w}" height="${h}" rx="8" fill="${DRESS.bag}"/><rect x="-1" y="-10" width="${w + 2}" height="14" rx="7" fill="${YELLOW}"/></g>`;
-  function leg(x, lift, tilt, colour) { // hip, knee and foot; x is the foot's place on the slope
-    const hip = [-4, 238], foot = [x, 311 - x * SLOPE - lift], up = 47, low = 44, dx = foot[0] - hip[0], dy = foot[1] - hip[1], d = Math.min(up + low - .5, Math.hypot(dx, dy)), t = Math.atan2(dy, dx) - Math.acos((up * up + d * d - low * low) / (2 * up * d)), knee = [hip[0] + up * Math.cos(t), hip[1] + up * Math.sin(t)], f = p => p.map(v => v.toFixed(1)).join(' ');
-    return line(`M${f(hip)}L${f(knee)} ${f(foot)}`, 18, colour) + `<path transform="translate(${f(foot)}) rotate(${(tilt - 18.4).toFixed(1)})" d="M-11 -8H11L25 -5V7H-11Z" fill="${DRESS.bag}"/>`;
-  }
-  const step = (phase, colour) => { const a = phase * Math.PI * 2, lift = Math.max(0, Math.sin(a)) * 24; return leg(-4 + 34 * Math.cos(a), lift, lift ? 26 * Math.sin(a) * (Math.cos(a) < 0 ? 1 : -.4) : 0, colour); };
-  /* phase: 0 to 1 is one full step cycle. Without a phase he stands and waits. */
-  const legs = phase => phase == null ? leg(-19, 0, 0, '#2a2c35') + leg(9, 0, 0, INK) : step(phase + .5, '#2a2c35') + step(phase, INK);
-  const person = phase => `<g data-legs="">${legs(phase)}</g><g data-body="">${skis(-62, 246, -40, 104)}${bag(-62, 176)}<path d="M-28 242L-26 182C-25 168 8 168 11 182L12 242Z" fill="${DRESS.coat}"/>${line('M40 196L52 292', 5)}${line('M-4 192L22 214 40 204', 13, DRESS.sleeve)}${head(-6, 152, DRESS.hat)}</g>`;
+  /* The shadow a figure throws on the snow. It stays on the ground while the figure hangs, swings or jumps. */
+  const shade = name => art(`${name}-shade`);
+  const grip = art('grip'), clip = art('clip'), letter = c => art(`letter-${c}`);
+
+  /* One person plays the whole round: yellow hat, green jacket, red rucksack, blue skis.
+     On foot the skis are strapped to the rucksack; every ride has a place for them.
+     phase: 0 to 1 is one full step cycle. Without a phase he stands and waits. */
+  const strip = () => { const [x, y, w, h] = BOX.walk; return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-strip="" href="${file('walk')}" width="${w * STEPS}" height="${h}" preserveAspectRatio="none" decoding="sync"/></svg>`; };
+  const legs = (g, phase) => { const walks = phase != null; g.querySelector('[data-still]').style.display = walks ? 'none' : ''; g.querySelector('[data-walks]').style.display = walks ? '' : 'none'; if (walks) g.querySelector('[data-strip]').setAttribute('x', -BOX.walk[2] * (Math.floor(phase * STEPS + STEPS) % STEPS)); };
+  const person = phase => `<g data-body=""><g data-still="" ${phase == null ? '' : 'style="display:none"'}>${art('still')}</g><g data-walks="" ${phase == null ? 'style="display:none"' : ''}>${phase == null ? strip() : strip().replace('data-strip=""', `data-strip="" x="${-BOX.walk[2] * Math.floor(phase * STEPS)}"`)}</g></g>`;
 
   /* The rides. on: is he on board? Without him they come and leave empty. */
-  const walk = on => on ? person(.06) : '';
-  const bar = `<rect x="-15" y="4" width="30" height="42" rx="6" fill="${RED}"/>`;
-  const empty = () => `${bar}${line('M0 46V172', 5)}${line('M-26 175L26 175', 11)}`;
-  const drag = on => on ? `${bar}${line('M0 46L-52 236', 5)}${line('M-74 238L-28 232', 11)}${line('M-54 240L-32 282 -40 312M-46 240L-14 278 -18 306', 17)}${bag(-94, 186, 30, 50, 8)}
-    <path d="M-74 246L-62 178C-60 168 -28 168 -26 180L-30 244Z" fill="${DRESS.coat}"/>${line('M-42 192L-26 212L-40 222', 13, DRESS.sleeve)}${head(-42, 154, DRESS.hat)}${line('M-84 334L30 296C38 293 42 288 42 282', 8, DRESS.ski)}` : empty();
-  const chair = on => `${line('M0 0V40C0 62 -58 58 -58 92V170', 8)}${on ? bag(-53, 122, 22, 38) : ''}${line('M-60 112V166H58', 13)}` + (on ? `
-    <path d="M-26 110H-2C8 110 12 118 12 128V160H-36V122C-36 114 -32 110 -26 110Z" fill="${DRESS.coat}"/>${head(-12, 92, DRESS.hat)}<path d="M-22 150H40V206" fill="none" stroke="${INK}" stroke-width="20" stroke-linejoin="round"/><path d="M30 200H50V214H70V224H30Z" fill="${DRESS.bag}"/>
-    ${line('M-56 128C-30 128 10 130 46 132', 6, SNOW)}${line('M-8 120L20 131', 13, DRESS.sleeve)}${line('M10 232L104 216', 8, DRESS.ski)}` : line('M-56 122L34 92', 6, SNOW));
-  const gondola = on => `${line('M0 0V62', 8)}<path d="M-84 134C-84 84 -58 60 0 60S84 84 84 134C84 188 58 212 0 212S-84 188 -84 134Z" fill="${RED}"/><path d="M-81 158C-74 196 -48 212 0 212S74 196 81 158Z" fill="${DRED}"/>
-    <path d="M-73 130C-72 92 -50 74 -6 73V138H-66C-71 138 -73 135 -73 130Z" fill="${GLASS}"/><path d="M73 130C72 92 50 74 6 73V138H66C71 138 73 135 73 130Z" fill="${GLASS}"/>
-    ${on ? `${head(-36, 113, DRESS.hat)}<path d="M-58 138C-58 125 -14 125 -14 138Z" fill="${DRESS.coat}"/>` : ''}<path d="M30 138L52 78H64L42 138Z" fill="${SNOW}" opacity=".6"/><path d="M0 73V212" stroke="${INK}" stroke-width="3" opacity=".28"/><rect x="-81" y="150" width="162" height="11" fill="${SNOW}"/>${on ? skis(44, 206, 44, 98, 11) : ''}<rect x="34" y="168" width="30" height="10" rx="4" fill="${INK}"/>`;
-  const crate = (x, y, c = YELLOW) => [0, 1, 2, 3].map(i => `<path d="M${x + 8 + i * 13} ${y - 13}h6v5l2 3v7h-10v-7l2-3z" fill="#0f7a5c"/>`).join('') + `<rect x="${x}" y="${y}" width="60" height="40" rx="3" fill="${c}"/><rect x="${x + 17}" y="${y + 8}" width="26" height="8" rx="4" fill="${INK}"/><path d="M${x} ${y + 27}h60" stroke="${INK}" stroke-width="2.5" opacity=".35"/>`;
-  const goods = on => `${line('M0 0V26M0 24L-96 196M0 24L96 196', 5)}${on ? skis(88, 192, 66, 62) + bag(-46, 150, 30, 44) : ''}${crate(-88, 156)}${crate(-84, 103, RED)}${crate(30, 156)}` + (on ? `
-    <path d="M-20 150C-20 132 22 132 22 150V196H-20Z" fill="${DRESS.coat}"/>${head(1, 118, DRESS.hat)}<path d="M-14 190H30V226M4 190H12V232" fill="none" stroke="${INK}" stroke-width="16" stroke-linejoin="round"/><path d="M22 220H40V228H52V237H22ZM4 226H20V234H30V243H4Z" fill="${DRESS.bag}"/>
-    ${line('M18 156L48 146', 12, DRESS.sleeve)}<path d="M46 128h13v20h-13z" fill="${YELLOW}"/><path d="M44 122h17v8h-17z" fill="${SNOW}"/>` : '') + `<rect x="-104" y="194" width="208" height="15" rx="3" fill="#a5673a"/><path d="M-104 204H104" stroke="#7d4a26" stroke-width="3"/>`;
+  const walk = on => on ? person(.12) : '', by = name => on => art(on ? name : `${name}-empty`), empty = () => art('tbar-empty');
 
-  /* What passes by on the way: firs below 1,900 m, rocks above */
-  const fir = `<path d="M-5 -30H5V12H-5Z" fill="${INK}"/><path d="M0 -128L34 -72H-34ZM0 -96L42 -28H-42Z" fill="${PINE}"/>`, rock = `<path d="M-46 24L-30 -26 -6 -44 16 -34 48 4V24Z" fill="#4a505c"/><path d="M-30 -26L-6 -44 16 -34 0 -24 -14 -28Z" fill="${SNOW}"/>`;
+  /* What stands on the slope. Its foot is at (0,310) like his. */
+  const FIRS = ['fir0', 'fir1', 'fir2'], ROCKS = ['rock0', 'rock1'], fir = (i = 0) => art(FIRS[i % 3]), rock = (i = 0) => art(ROCKS[i % 2]), peak = (i = 0) => art(`peak${i % 2}`), top = () => art('top');
+  const flag = `<path d="M0 0V-46" stroke="${ROPE}" stroke-width="3.4"/><path d="M1.500 -46H31V-24H1.500Z" fill="#fff"/><path d="M1.500 -46H31V-38.700H1.500ZM1.500 -31.300H31V-24H1.500Z" fill="#cf3a22"/>`, TIP = { peak0: [1.2, 253.6], peak1: [-7.2, 253.6] };
 
-  /* Level 0 is a missed question: the bar goes up without you. on: does it touch the snow (no swinging)? */
+  /* Level 0 is a missed question: the bar goes up without you. on: does it touch the snow (no swinging)? span: how far it reaches to the left and right */
   const RIDES = [
-    { name: 'Zeit ist um', gain: 0, sky: 'fog', draw: empty, says: ['Der Lift ist ohne dich gefahren.'] },
-    { name: 'Zu Fuß', gain: 100, sky: 'sun', draw: walk, on: 'snow', says: ['Da geht heute halb Österreich.', 'Dafür gibt es unterwegs eine Jause.', 'Schön ist es trotzdem.'] },
-    { name: 'Schlepplift', gain: 250, sky: 'ice', draw: drag, on: 'snow', says: ['Nicht hinsetzen.', 'Oben bitte zügig aussteigen.', 'Den Bügel teilst du dir.'] },
-    { name: 'Sessellift', gain: 450, sky: 'rose', draw: chair, says: ['Bügel zu.', 'Kalter Hintern, guter Blick.', 'Da wird es schon ruhiger.'] },
-    { name: 'Gondel', gain: 650, sky: 'blue', draw: gondola, says: ['Sitzheizung gibt es keine.', 'Die Ski bleiben draußen.', 'Stehplatz mit Aussicht.'] },
-    { name: 'Materialseilbahn', gain: 900, sky: 'coral', draw: goods, says: ['Eigentlich nur für Bier zugelassen.', 'Du, drei Kisten und die Knödel fürs Wochenende.', 'Personen verboten. Gesehen hat dich keiner.'] },
+    { name: 'Zeit ist um', gain: 0, sky: 'fog', draw: empty, span: [-24, 16], says: ['Der Lift ist ohne dich gefahren.'] },
+    { name: 'Zu Fuß', gain: 100, sky: 'sun', draw: walk, shade: 'man', on: 'snow', span: [-68, 62], says: ['Da geht heute halb Österreich.', 'Dafür gibt es unterwegs eine Jause.', 'Schön ist es trotzdem.'] },
+    { name: 'Schlepplift', gain: 250, sky: 'pale', draw: by('tbar'), shade: 'tbar', on: 'snow', span: [-150, 44], says: ['Nicht hinsetzen.', 'Oben bitte zügig aussteigen.', 'Den Bügel teilst du dir.'] },
+    { name: 'Sessellift', gain: 450, sky: 'rose', draw: by('chair'), shade: 'chair', span: [-66, 124], says: ['Bügel zu.', 'Kalter Hintern, guter Blick.', 'Da wird es schon ruhiger.'] },
+    { name: 'Gondel', gain: 650, sky: 'blue', draw: by('gondola'), shade: 'gondola', span: [-96, 96], says: ['Sitzheizung gibt es keine.', 'Die Ski bleiben draußen.', 'Stehplatz mit Aussicht.'] },
+    { name: 'Materialseilbahn', gain: 900, sky: 'coral', draw: by('goods'), shade: 'goods', span: [-158, 158], says: ['Eigentlich nur für Bier zugelassen.', 'Du, drei Kisten und die Knödel fürs Wochenende.', 'Personen verboten. Gesehen hat dich keiner.'] },
   ];
-  const SKY = { red: '#e8291c', ice: '#8fd0ff', sun: '#ffd84d', rose: '#ffb3c7', blue: '#2563f5', coral: '#ff9d8a', fog: '#c9d1dc' };
+  const SKY = { red: '#bf3521', ice: '#bbcdcf', sun: '#e2b04f', pale: '#a4c5cc', rose: '#dea9a8', blue: '#213b80', coral: '#e06d47', fog: '#c8c8c4' };
   /* One finished ride for still pictures. grip false leaves the clamp away. */
-  const ride = (level, on = true) => (level === 1 ? '' : grip) + RIDES[level].draw(on);
+  const ride = (level, on = true) => (level && RIDES[level].shade && on ? shade(RIDES[level].shade) : '') + RIDES[level].draw(on) + (level === 1 ? '' : grip);
+  /* Seven rides side by side on one rope: their size and places, for a width in px. They never touch, whatever the mix. */
+  const line = (levels, width, most, edge = .02) => { const sum = levels.reduce((n, l) => n + RIDES[l].span[1] - RIDES[l].span[0], 0), size = Math.min(most, width * (1 - 2 * edge) * .97 / sum), air = (width * (1 - 2 * edge) - sum * size) / levels.length; let x = width * edge; return { size, spots: levels.map(l => { const [a, b] = RIDES[l].span, at = x + air / 2 - a * size; x += air + (b - a) * size; return at; }) }; };
+
   /* n: the altitude there in metres, or 0 for the end of the rope, which flies the flag */
-  const sign = n => { if (!n) return `<rect x="-27" y="46" width="54" height="42" rx="4" fill="${SNOW}"/><path d="M-20 53H20V60.5H-20ZM-20 73.5H20V81H-20Z" fill="${RED}"/>`; const t = metres(n).slice(0, -2), w = 20 + t.length * 13; return `<rect x="${-w / 2}" y="46" width="${w}" height="36" rx="4" fill="${SNOW}"/><text x="0" y="72.5" text-anchor="middle" font-family="Familjen Grotesk, sans-serif" font-weight="700" font-size="25" fill="${INK}">${t}</text>`; };
-  const pylon = (n, height = HEIGHT) => `${line(`M0 4V${height + 8}`, 13, INK, 'style="stroke-linecap:butt"')}${line('M-24 8L24 -8', 10)}<g data-sign="">${sign(n)}</g>`;
-  return { TOP, SUMMITS, RIDES, SKY, HEIGHT, SLOPE, INK, metres, ride, grip, pylon, person, legs, fir, rock };
+  const sign = n => { if (!n) return `${art('sign3')}<path d="M-24 59H24V67.500H-24ZM-24 80.500H24V89H-24Z" fill="#cf3a22"/>`; const t = metres(n).slice(0, -2); return `${art(t.length > 3 ? 'sign5' : 'sign3')}<text x="0" y="85.500" text-anchor="middle" font-family="${LOUD}" font-size="27" letter-spacing="-.2" fill="${INK}">${t}</text>`; };
+  const pylon = n => `${n ? art('post') : `<svg x="-60" y="-20" width="100" height="336" viewBox="-60 -20 100 336">${art('post')}</svg>`}<g data-sign="">${sign(n)}</g>`;
+  /* A piece of the hill for still pictures: x0 to x1 in units, the same slope as the rope */
+  const hill = (x0, x1) => { let s = ''; for (let i = Math.floor(x0 / HILL); i * HILL < x1; i++) s += `<g transform="translate(${i * HILL} ${-i * HILL * SLOPE}) skewY(-18.435)">${art('snow')}</g>`; return s; };
+  /* A still picture of a ride: hill, rope and ride, from x0 to x1 */
+  const scene = (level, x0, x1, more = '', on = true) => `${hill(x0, x1)}<path d="M${x0} ${HEIGHT + 16 - x0 * SLOPE}L${x1} ${HEIGHT + 16 - x1 * SLOPE}V${HEIGHT + 900}H${x0}Z" fill="${SNOW}"/>${more}<path d="M${x0} ${-x0 * SLOPE}L${x1} ${-x1 * SLOPE}" stroke="${ROPE}" stroke-width="5.6"/>${ride(level, on)}`;
+  /* The same figure on a canvas, for the picture to share */
+  const stamp = (c, name, x, y, k) => { const [a, b, w, h] = BOX[name], i = picture(name), one = i.naturalWidth / STEPS; name === 'walk' ? c.drawImage(i, one, 0, one, i.naturalHeight, x + a * k, y + b * k, w * k, h * k) : c.drawImage(i, x + a * k, y + b * k, w * k, h * k); };
+  const names = level => [...(level === 1 ? ['man-shade', 'walk'] : level ? [`${RIDES[level].shade}-shade`, RIDES[level].shade] : ['tbar-empty']), ...(level === 1 ? [] : ['grip'])];
+  return { TOP, SUMMITS, RIDES, SKY, HEIGHT, SLOPE, HILL, INK, ROPE, RED, LOUD, TYPE, BOX, TIP, metres, ride, line, grip, clip, letter, pylon, person, legs, shade, fir, rock, peak, top, flag, hill, scene, stamp, names, art, picture, ready };
 })();
