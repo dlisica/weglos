@@ -107,12 +107,12 @@ The test needs 98 questions, plus 7 in reserve.
 
 ## Design
 
-The look is called Am Seil: one rope, one slope and one colour at a time. One person travels through the whole round. He waits on the slope while the player types, and the answer decides which ride picks him up and how far it takes him. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md).
+The look is called Am Seil: one rope, one slope and one colour at a time, and everything on it is built from layers, from the trees to the buttons. Its fonts are Special Gothic and Special Gothic Expanded One, both free. One person travels through the whole round. He waits on the slope while the player types, and the answer decides which ride picks him up and how far it takes him. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md), and [docs/art](art/README.md) explains how the pictures are made. The look before 30 December 2026 is kept on the branch [design-v1](https://github.com/dlisica/weglos/tree/design-v1).
 
 | Screen | What it shows |
 | --- | --- |
 | Start | The six letters of weglos hanging on the rope, with the person waiting below, what the game is, one example with a common and a rare answer, and the rules without percentages. The example question must never be in a round |
-| Question | The person waiting at his altitude with the next summit ahead, question, answer line, clock, the speed bonus counting down and the question number, such as „Frage 3/7“ |
+| Question | The person waiting at his altitude with the next summit ahead, question, answer line, a clock of 30 slices, the speed bonus counting down and the question number, such as „Frage 3/7“ |
 | Answer | The ride picking him up and the trip to his new altitude, about 5 seconds for every ride, so more metres mean a longer road and a faster ride, metres gained, how much of them came from speed, official answer, one dry remark and the next summit |
 | Missed question | An empty bar that passes without stopping; he stays where he is |
 | Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer |

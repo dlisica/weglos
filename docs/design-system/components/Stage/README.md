@@ -4,4 +4,4 @@ The landscape has one scale, the altitude. Summits, altitude signs and trees eac
 
 `arrive(level, altitude)` has the ride pick him up and takes him to his new altitude. `wait()` lets him get off there. The same scene fits every screen.
 
-Give it a new layout with `fit()`: `g` is the height of the snow at the left edge, `gap` the distance from snow to rope. Rides scale with `gap`. `mx` and `ms` are the place and size of the person, and `whole` shows the whole mountain.
+Give it a new layout with `fit()`: `g` is the height of the snow at the left edge, `gap` the distance from snow to rope. Rides scale with `gap`: at 310 they have their full size. `mx` and `ms` are the place and size of the person, and `whole` shows the whole mountain.

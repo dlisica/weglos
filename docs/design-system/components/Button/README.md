@@ -1,6 +1,11 @@
-The black pill is the one step forward. The grey one is its alternative, such as „Nein“.
+A slab on two coloured layers, 48px high with corners of 3px. Pressing it pushes the layers together.
 
-Labels are one or two words: Einsteigen, Weiter, Zum Ergebnis, Teilen. Both are 60px high, or 50px on very small phones. On hover the main button turns red. Never show two black buttons together.
+- **Main** (`go`) is ink on rose and pale blue. It is the one step forward: Einsteigen, Ja, and Weiter after a missed question.
+- **After a ride** (`go win`) is vermilion on ochre and pale blue. It is the same step when there is something to be happy about: Weiter, Zum Ergebnis, Teilen.
+- **Quiet** (`quiet`) is grey on grey, for the alternative: Nein, Nochmal, Schließen.
 
-    <button class="go">Weiter</button>
+Labels are one or two words. Never show two coloured buttons together.
+
+    <button class="go">Einsteigen</button>
+    <button class="go win">Weiter</button>
     <button class="quiet">Nein</button>

@@ -4,11 +4,12 @@ weglos is a daily quiz in which rarer correct answers take you higher up the mou
 
 ## The idea: Am Seil
 
-The whole screen is one rope, one slope and one colour. One person travels through all of it, and your answer decides which ride picks him up.
+The whole screen is one rope, one slope and one colour, and everything on it is built from layers. One person travels through all of it, and your answer decides which ride picks him up.
 
 - **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it.
 - **One slope.** The snow is where the text stands. There are no cards and no boxes.
 - **One colour.** The sky is a flat field, and each ride brings its own.
+- **Layers.** Trees, rocks, snow and letters are stacks of thin sheets. The same idea returns in the interface: a button is a slab on two coloured sheets, and the clock is 30 slices.
 - **One mountain.** Every place on the slope is a real altitude, from the valley to the Großglockner. The camera stays close to him, and one button shows the whole mountain.
 - **One person.** He waits on the slope while you type. The ride takes him as far up as your answer is worth, where he gets off and waits again.
 
@@ -19,7 +20,7 @@ The five rarity levels are five ways up. The rarer the answer, the better the ri
 | Level | Ride | Climb | Sky | First remark |
 | --- | --- | --- | --- | --- |
 | 1 | Zu Fuß | 100 m | `sun` | Da geht heute halb Österreich. |
-| 2 | Schlepplift | 250 m | `ice` | Nicht hinsetzen. |
+| 2 | Schlepplift | 250 m | `pale` | Nicht hinsetzen. |
 | 3 | Sessellift | 450 m | `rose` | Bügel zu. |
 | 4 | Gondel | 650 m | `blue` | Sitzheizung gibt es keine. |
 | 5 | Materialseilbahn | 900 m | `coral` | Eigentlich nur für Bier zugelassen. |
@@ -35,18 +36,26 @@ Levels 1 to 5 have three remarks each, so a round rarely repeats one. All of the
 
 ## Colour
 
-- `red` is the start screen, `ice` is every question, `blue` is the result. The other skies belong to a ride.
-- Text on a sky is `ink`. Only `red` and `blue` carry `snow` text.
-- Text in the snow is always `ink`, also the answer you are typing. `signal` is only for the last 10 seconds and for hover.
-- No gradients, shadows or outlines. There is one theme, and the game looks the same in light and dark mode.
+- **Skies** are calm and slightly dusty, one flat colour for each situation. `sky-red` is the start screen, `sky-ice` is every question, `sky-blue` is the result. The other skies belong to a ride. In the code they have the same names without `sky-`.
+- **Layers** are the stronger versions of the same colours: `ochre`, `pale`, `rose`, `blue`, `vermilion`. They appear in thin edges, letters, icons and in what he wears. Never use one as a background.
+- Text on a sky is `ink`. Only `sky-red` and `sky-blue` carry `snow` text.
+- Text in the snow is always `ink`, also the answer you are typing. `alarm` is only for the last 10 seconds and the cursor.
+- The interface has no gradients, blurred shadows or outlines. Real shadows exist only in the pictures. There is one theme, and the game looks the same in light and dark mode.
 
 ## Type
 
-One typeface: Familjen Grotesk, free on Google Fonts. Figures and headings are bold and tightly set, because the metres are the reward. Running text is medium.
+One family with two voices, free on Google Fonts.
+
+- **Special Gothic Expanded One** is loud and wide. It has one weight. Use it for metres, questions, official answers, buttons, altitude signs and the name. The metres are the largest thing on the screen, because they are the reward.
+- **Special Gothic** is for everything you read in passing: remarks, labels, seconds, and the answer while it is being typed. Weights 400, 500 and 600.
+
+Never set a whole paragraph in the wide one.
 
 ## Drawing
 
-Rides are flat shapes with no outlines, with `ink` for everything mechanical. The person always wears the same: yellow hat, green jacket, red rucksack, red boots, blue skis. Nobody else appears in the game. Each hangs from the point (0, 0), with the snow 310 units below. A new ride needs one drawing with him and one without, one sky and three remarks.
+Every figure is a small 3D model made of layers and rounded parts, saved as a picture with a transparent background. All of them share one camera, which looks down 16° without perspective, and one sun from the left. So any figure fits at any place on the slope. Everything mechanical is nearly black (`rope`). The person always wears the same: yellow hat, green jacket, red rucksack, dark trousers, blue skis. Nobody else appears in the game.
+
+Each ride hangs from the point (0, 0), with the snow 310 units below. A new ride needs three pictures (with him, empty, its shadow), one sky and three remarks. How the pictures are made is in [docs/art](https://github.com/dlisica/weglos/tree/main/docs/art).
 
 ## Layout
 
@@ -56,10 +65,10 @@ The game is made for phones first.
 | --- | --- | --- |
 | Snow and text | Bottom, full width | Lower right |
 | Person and ride | Centre. Left while typing | Left third |
-| View button | Top right, round | Bottom left, with words |
+| View button | Top right, a white square | Bottom left, with words |
 | Altitude | Top left. Beside him while typing | Top left |
 
-The text decides how much snow it needs, and the rope takes the rest. On phones and tablets a question always uses only the part above the keyboard, whether the keyboard is open or not, so nothing jumps when it opens, closes or comes back. „Meinst du …?“ takes the place of the question and answer line there, and the keyboard stays open. Tap targets are at least 48px high.
+The text decides how much snow it needs, and the rope takes the rest. On phones and tablets a question always uses only the part above the keyboard, whether the keyboard is open or not, so nothing jumps when it opens, closes or comes back. „Meinst du …?“ takes the place of the question and answer line there, and the keyboard stays open. Tap targets are at least 48px high, and the layers under a button belong to it.
 
 ## Motion
 
@@ -73,7 +82,9 @@ The text decides how much snow it needs, and the rope takes the rest. On phones 
 | Missed question | 2.4 s | An empty bar passes. He jumps for it and misses. Then the sign turns to the next number |
 | Typing | Short | He nods with every key, and the rope trembles |
 | Wrong try | 0.34 s | He shakes his head, and the answer line shakes |
-| Reading time | 3 s | The empty clock fills up and the round button is pale. Then the clock starts to shrink |
+| Reading time | 3 s | The empty clock fills up slice by slice and the send button is pale. Then one slice goes out every second |
+| Button | 0.08 s | It goes down 6px when pressed, and its two layers are pushed together |
+| Walking | 12 pictures for two steps | The steps follow the ground, so his feet do not slide |
 | Last 10 seconds | 0.26 s each | He jumps once a second |
 | Touch | While touching | Whatever hangs on the rope can be pushed. He jumps when tapped |
 | Result | 2.2 s | All seven rides come up one after the other |

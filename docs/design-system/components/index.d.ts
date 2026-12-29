@@ -1,9 +1,9 @@
 export interface Summit { name: string; alt: number; }
 /** 0 is a missed question, 1 to 5 are the rarity levels. */
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
-export type Sky = 'red' | 'ice' | 'sun' | 'rose' | 'blue' | 'coral' | 'fog';
-export interface Ride { name: string; gain: number; sky: Sky; says: string[]; /** Stays on the snow and doesn't swing. */ on?: 'snow'; draw(on?: boolean): string; }
-export interface Box { W: number; H: number; wide: boolean; /** Height of the snow at the left edge, in px from the top. */ g: number; /** Distance from snow to rope. Rides scale with it. */ gap: number; /** Where the person stands, as a share of the width. */ mx: number; /** Size of the person, 1 is 206px. */ ms: number; /** Show the whole mountain instead of the part around him. */ whole?: boolean; /** Name the metres to go beside the next summit. */ tell?: boolean; /** Left edge and top of the text in the snow. Names of summits stay clear of it. */ text?: [number, number]; }
+export type Sky = 'red' | 'ice' | 'sun' | 'pale' | 'rose' | 'blue' | 'coral' | 'fog';
+export interface Ride { name: string; gain: number; sky: Sky; says: string[]; /** Stays on the snow and doesn't swing. */ on?: 'snow'; draw(on?: boolean): string; /** Name of its shadow picture. */ shade?: string; /** How far it reaches to the left and right of the rope point. */ span: [number, number]; }
+export interface Box { W: number; H: number; wide: boolean; /** Height of the snow at the left edge, in px from the top. */ g: number; /** Distance from snow to rope. Rides scale with it. */ gap: number; /** Where the person stands, as a share of the width. */ mx: number; /** Size of the person, 1 is 211px with skis. */ ms: number; /** Show the whole mountain instead of the part around him. */ whole?: boolean; /** Name the metres to go beside the next summit. */ tell?: boolean; /** Left edge and top of the text in the snow. Names of summits stay clear of it. */ text?: [number, number]; }
 export interface Stage {
   fit(box: Box, ms?: number): void;
   paint(sky: Sky, ms?: number): void;
@@ -38,5 +38,17 @@ export function ride(level: Level, on?: boolean): string;
 /** The person on foot. phase from 0 to 1 is one step cycle, without it he stands. */
 export function person(phase?: number): string;
 /** n: the altitude on its sign, or 0 for the flag at the end of the rope. */
-export function pylon(n: number, height?: number): string;
+export function pylon(n: number): string;
+/** A still picture: hill, rope and ride from x0 to x1. more: other figures, drawn behind the ride. */
+export function scene(level: Level, x0: number, x1: number, more?: string, on?: boolean): string;
+export function hill(x0: number, x1: number): string;
+export function letter(c: 'w' | 'e' | 'g' | 'l' | 'o' | 's'): string;
+export function fir(i?: number): string;
+export function rock(i?: number): string;
+/** Size and places of several rides side by side on a rope of this width. most: the largest size allowed. */
+export function line(levels: Level[], width: number, most: number, edge?: number): { size: number; spots: number[] };
+/** One picture from art/ as SVG text. */
+export function art(name: string): string;
+/** Settled as soon as all pictures are loaded. */
+export const ready: Promise<HTMLImageElement[]>;
 export function stage(svg: SVGSVGElement, onclimb?: (altitude: number) => void): Stage;
