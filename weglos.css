@@ -39,6 +39,16 @@ button,input{font:inherit;color:inherit}
 .tight .next,.short:not([data-far]) .next{display:none}
 .tight:not(.wide) .sky{left:var(--beside);top:16px}
 
+/* Switch between the part around him and the whole mountain. A round button on phones, with words on wide screens */
+.view{position:absolute;z-index:3;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:var(--mist);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700;white-space:nowrap;transition:background .15s}
+.view::after{content:"";position:absolute;inset:-6px}
+@media(hover:hover){.view:hover{background:#d8dee6}}
+.view svg{width:28px;height:28px;flex:none}
+.view .near,[data-far] .view .far{display:none}[data-far] .view .near{display:block}
+.view span{display:none}
+.wide .view{left:max(32px,3.4vw);bottom:max(20px,4vh);width:auto;height:48px;border-radius:24px;padding:0 20px 0 14px}
+.wide .view span{display:block}
+
 /* Text in the snow */
 .gain{font-size:var(--huge);line-height:.92;letter-spacing:-.045em;margin-left:-.035em;white-space:nowrap}
 .gain.quietly{font-size:calc(var(--huge)*.56);letter-spacing:-.035em;padding:.2em 0 .1em}

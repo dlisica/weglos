@@ -3,7 +3,7 @@
 <svg class="stage" style="height:420px" role="img" aria-label="weglos"></svg>
 <script>{
 const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
-const fit = () => { const r = size(), w = Math.min(r.width, 620); stage.fit({ W: r.width, H: r.height, wide: false, g: 385, gap: Math.min(225, 260 * r.width / 390), post: .9 }, 0); };
+const fit = () => { const r = size(), w = Math.min(r.width, 620); stage.fit({ W: r.width, H: r.height, wide: false, g: 385, gap: Math.min(225, 260 * r.width / 390) }, 0); };
 fit(); addEventListener('resize', fit); stage.hello(); svg.onclick = () => stage.gust();
 }</script>
 </body></html>

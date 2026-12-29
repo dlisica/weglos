@@ -107,18 +107,19 @@ The test needs 98 questions, plus 7 in reserve.
 
 ## Design
 
-The look is called Am Seil: one rope, one slope and one colour at a time. One person travels through the whole round. He waits at a pylon while the player types, and the answer decides which ride picks him up and takes him to the next pylon. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md).
+The look is called Am Seil: one rope, one slope and one colour at a time. One person travels through the whole round. He waits on the slope while the player types, and the answer decides which ride picks him up and how far it takes him. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md).
 
 | Screen | What it shows |
 | --- | --- |
 | Start | The six letters of weglos hanging on the rope, with the person waiting below, and the rules in two sentences |
-| Question | The person waiting at the numbered pylon, question, answer line, clock, the speed bonus counting down and seven stations that show the question he is at |
-| Answer | The ride picking him up and the trip to the next pylon, metres gained, how much of them came from speed, official answer and one dry remark. Then the view pulls back to the whole mountain: his height today, the summits passed, the next one and the Großglockner |
-| Missed question | An empty bar that passes without stopping; he stays at the same pylon |
+| Question | The person waiting at his altitude with the next summit ahead, question, answer line, clock, the speed bonus counting down and seven stations that show the question he is at |
+| Answer | The ride picking him up and the trip to his new altitude, metres gained, how much of them came from speed, official answer, one dry remark and the next summit |
+| Missed question | An empty bar that passes without stopping; he stays where he is |
 | Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer |
 | Sharing | A square picture with rides and altitude, without any answers |
 
 - **Phones first:** the person, question, answer line and clock stay in the upper half, above the keyboard. They do not move when the keyboard opens, closes or comes back, and a tap anywhere brings the keyboard back.
+- **Two views:** the default is close to the person and shows the part of the mountain he is on. One button switches to the whole mountain with the round so far, and back. It works during questions and after answers, and the choice stays until the end of the round. Both views are true to scale.
 - **Wide screens:** in landscape from 760px, and on phones held sideways, the text moves to the lower right and the ride to the left.
 
 The playable game covers one fixed round. It still keeps the answer list in the browser, saves nothing and shares only the picture, so R2, R3, R8 and R10 to R14 are open.
@@ -134,7 +135,7 @@ The POC is a mobile website with 14 requirements. If time runs short, drop R8 an
 | R3 | 30 seconds per question after 3 seconds to read, timed by the server | Changing the phone’s clock has no effect on the time or the speed bonus |
 | R4 | Free text answers, with retries until time is up | The first accepted answer counts and ends the question |
 | R5 | „Meinst du …?“ for typos | The clock keeps running, the text field locks, the phone keyboard stays open and no metres are shown |
-| R6 | Feedback after each answer | Level, metres gained, the part earned by speed, the new altitude and its place on the whole mountain are visible |
+| R6 | Feedback after each answer | Level, metres gained, the part earned by speed, the new altitude and its place on the mountain are visible, close up or as a whole |
 | R7 | Result screen | It shows altitude, last summit, metres to the next one and all seven levels |
 | R8 | Answers worth knowing | After finishing, players see three rare answers per question |
 | R9 | Sharing without spoilers | One tap opens the phone’s share menu with picture, text and link |

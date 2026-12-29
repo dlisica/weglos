@@ -3,8 +3,8 @@
 <div style="position:relative"><svg class="stage" style="height:430px" aria-hidden="true"></svg><div class="pick"></div></div>
 <script>{
 const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
-const fit = () => { const r = size(); stage.fit({ W: r.width, H: r.height, wide: false, g: 300 + Math.min(80, r.width * .12), gap: 290, mx: .42, ms: 1, post: .42 + 150 / r.width }, 0); };
-stage.v.leave = 1; stage.paint('ice'); fit(); addEventListener('resize', fit); stage.place(0); stage.wait(3);
+const fit = () => { const r = size(); stage.fit({ W: r.width, H: r.height, wide: false, g: 300 + Math.min(80, r.width * .12), gap: 290, mx: .42, ms: 1 }, 0); };
+stage.v.leave = 1; stage.paint('ice'); fit(); addEventListener('resize', fit); stage.place(700, []); stage.wait();
 for (const [t, f] of [['Tippen', 'key'], ['Nicht auf der Liste', 'jerk'], ['Zeit wird knapp', 'hurry']]) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => stage[f](); document.querySelector('.pick').append(b); }
 }</script>
 </body></html>

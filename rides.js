@@ -56,8 +56,8 @@ window.Weglos = (() => {
   const SKY = { red: '#e8291c', ice: '#8fd0ff', sun: '#ffd84d', rose: '#ffb3c7', blue: '#2563f5', coral: '#ff9d8a', fog: '#c9d1dc' };
   /* One finished ride for still pictures. grip false leaves the clamp away. */
   const ride = (level, on = true) => (level === 1 ? '' : grip) + RIDES[level].draw(on);
-  /* n: the question waiting there, or 0 for the last stop, which flies the flag */
-  const sign = n => n ? `<rect x="-21" y="46" width="42" height="42" rx="4" fill="${SNOW}"/><text x="0" y="77" text-anchor="middle" font-family="Familjen Grotesk, sans-serif" font-weight="700" font-size="29" fill="${INK}">${n}</text>` : `<rect x="-27" y="46" width="54" height="42" rx="4" fill="${SNOW}"/><path d="M-20 53H20V60.5H-20ZM-20 73.5H20V81H-20Z" fill="${RED}"/>`;
+  /* n: the altitude there in metres, or 0 for the end of the rope, which flies the flag */
+  const sign = n => { if (!n) return `<rect x="-27" y="46" width="54" height="42" rx="4" fill="${SNOW}"/><path d="M-20 53H20V60.5H-20ZM-20 73.5H20V81H-20Z" fill="${RED}"/>`; const t = metres(n).slice(0, -2), w = 20 + t.length * 13; return `<rect x="${-w / 2}" y="46" width="${w}" height="36" rx="4" fill="${SNOW}"/><text x="0" y="72.5" text-anchor="middle" font-family="Familjen Grotesk, sans-serif" font-weight="700" font-size="25" fill="${INK}">${t}</text>`; };
   const pylon = (n, height = HEIGHT) => `${line(`M0 4V${height + 8}`, 13, INK, 'style="stroke-linecap:butt"')}${line('M-24 8L24 -8', 10)}<g data-sign="">${sign(n)}</g>`;
   return { TOP, SUMMITS, RIDES, SKY, HEIGHT, SLOPE, INK, metres, ride, grip, pylon, person, legs, fir, rock };
 })();

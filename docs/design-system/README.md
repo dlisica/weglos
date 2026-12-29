@@ -9,8 +9,8 @@ The whole screen is one rope, one slope and one colour. One person travels throu
 - **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it.
 - **One slope.** The snow is where the text stands. There are no cards and no boxes.
 - **One colour.** The sky is a flat field, and each ride brings its own.
-- **One mountain.** After every ride the view pulls back, and the same slope runs from the valley to the Großglockner. It shows how high he is today.
-- **One person.** He waits at a pylon while you type. The ride takes him to the next one, where he gets off and waits again.
+- **One mountain.** Every place on the slope is a real altitude, from the valley to the Großglockner. The camera stays close to him, and one button shows the whole mountain.
+- **One person.** He waits on the slope while you type. The ride takes him as far up as your answer is worth, where he gets off and waits again.
 
 ## Rides
 
@@ -56,7 +56,7 @@ The game is made for phones first.
 | --- | --- | --- |
 | Snow and text | Bottom, full width | Lower right |
 | Person and ride | Centre. Left while typing | Left third |
-| Pylon | To the right of him | To the right of him |
+| View button | Top right, round | Bottom left, with words |
 | Altitude | Top left. Beside him while typing | Top left |
 
 The text decides how much snow it needs, and the rope takes the rest. On phones and tablets a question always uses only the part above the keyboard, whether the keyboard is open or not, so nothing jumps when it opens, closes or comes back. „Meinst du …?“ takes the place of the question and answer line there, and the keyboard stays open. Tap targets are at least 48px high.
@@ -66,9 +66,9 @@ The text decides how much snow it needs, and the rope takes the rest. On phones 
 | What | How long | How it moves |
 | --- | --- | --- |
 | Pick-up | 1.3 s | The empty ride comes up the rope and brakes, he jumps on. On foot he simply starts walking |
-| Trip | 1.9 s | Trees, or rocks above 1,900 m, pass by until the next pylon arrives. The altitude counts along |
+| Trip | 1.9 s | Trees, or rocks above 1,900 m, pass by. The better the ride, the further and faster he goes. The altitude counts along, and a flag goes up on every summit he passes |
 | Sky | 0.8 s | The new colour is pulled in along with the ride |
-| Mountain | 0.75 s, or 1.85 s past a summit | The view pulls back to the whole mountain. Past a summit he then travels the last piece, and a flag goes up |
+| View button | 0.7 s | The view pulls back to the whole mountain, or closes in on him |
 | Next question | 1.1 s | He gets off, and the empty ride leaves uphill |
 | Missed question | 2.4 s | An empty bar passes. He jumps for it and misses. Then the sign turns to the next number |
 | Typing | Short | He nods with every key, and the rope trembles |

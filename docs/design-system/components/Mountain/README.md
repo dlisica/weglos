@@ -1,7 +1,9 @@
-After every ride the view pulls back to the whole mountain, from the valley on the left to the Großglockner, where the rope ends. His place on the slope is his altitude, to scale.
+Two views of the same mountain. The player switches between them with one button, during a question and after an answer.
 
-The coloured track in the snow is the round so far, one piece for each ride in the colour of its sky. The nine other summits are small peaks. Once he is past one, a red-white-red flag stands on it. Only the next summit and the Großglockner are named. If there is no room for the next one, the sky still names it.
+**Close to him** is the default. The camera follows him, and you see the part he is on: the next summit, the altitude signs every 500 m and the end of his track.
 
-If he passed a summit, the view pulls back first and then he travels the last piece, so the flag goes up while you watch. Otherwise he is there at once. „Weiter“ works the whole time and cuts it short.
+**The whole mountain** runs from the valley on the left to the Großglockner, where the rope ends. The coloured track in the snow is the round so far, one piece for each ride in the colour of its sky.
 
-`overview(rides, travel)` runs it. `peak` in `fit()` is the place of the Großglockner as a share of the width.
+In both views every place is true to scale. The nine other summits are small peaks, and a red-white-red flag goes up on each one he passes. Only the next summit is named, plus the Großglockner when it is in view. An arrow means the summit is further on than the picture shows.
+
+Set `whole` in `fit()` to switch. The view stays as chosen until the end of the round. The next round starts close to him again.
