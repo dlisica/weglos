@@ -76,6 +76,7 @@ section>.go,section>.row{margin-top:22px}
 /* On touch screens the suggestion takes the place of question and field. The field stays focused, so the keyboard stays open. */
 .guess h2#text{display:none}
 .guess #form{position:absolute;left:0;right:0;bottom:60px;margin:0;opacity:0;pointer-events:none}
+.guess #field{caret-color:transparent;text-indent:-2000px} /* iOS draws the cursor even in an invisible field: no colour, and out of the picture */
 .guess .suggest{margin:0 0 8px;align-content:space-between;width:100%}
 .guess .suggest strong{font-size:var(--question);line-height:1.07;letter-spacing:-.012em}
 .guess :is(.go,.quiet){height:50px;padding:0 26px;font-size:19px}
