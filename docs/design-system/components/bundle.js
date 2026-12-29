@@ -66,14 +66,14 @@ window.Weglos = (() => {
    Rope and snow both climb 1 in 3. Along them runs one scale: the altitude. Everything in the landscape has its place on it, in metres, and the camera decides how much of it is visible. */
 Weglos.stage = (svg, onclimb) => {
   const { RIDES, SKY, SUMMITS, TOP, HEIGHT, SLOPE, INK, grip, pylon, person, legs, fir, rock, metres } = Weglos, still = matchMedia('(prefers-reduced-motion:reduce)');
-  const AWAY = -700; // where he stands on the start screen, in metres: well before the first sight
+  const AWAY = -90, TRIP = 4500; // where he stands on the start screen, in metres: just before the valley. TRIP: ms from pick-up to arrival, the same for every ride. So more metres mean a longer road and a faster ride
   const mk = (tag, at = {}, to = svg) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); to.append(e); return e; };
   const sky = mk('rect', { width: '100%', height: '100%', fill: SKY.red }), wipe = mk('path', { fill: SKY.red }), wood = mk('g'), posts = mk('g'), snow = mk('path', { fill: '#fff' });
   const rope = mk('path', { fill: 'none', stroke: INK, 'stroke-width': 5 }), run = mk('path', { fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-dasharray': '10 34', opacity: .5 }), land = mk('g'), folk = mk('g'), cargo = mk('g');
 
   /* Values that move, and the tweens that move them */
   const v = { g: 600, gap: 300, x: -1, out: 0, mx: .8, ms: .7, hop: 0, wipe: 0, alt: 0, enter: 0, leave: 0, end: 0, trek: AWAY, map: 0, peak: .9, land: 1 }, tweens = {};
-  const inout = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, out = t => 1 - (1 - t) ** 3, into = t => t * t;
+  const inout = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, out = t => 1 - (1 - t) ** 3, into = t => t * t, cruise = (a, b) => t => { const top = 1 / (1 - (a + b) / 2); return t < a ? top * t * t / 2 / a : t > 1 - b ? 1 - top * (1 - t) ** 2 / 2 / b : top * (t - a / 2); }; // cruise: speeds up, keeps its speed, slows down
   let W = 390, H = 844, wide = false, frame = 0, last = 0, turn = 0, here = 0, pluck = { p: 0, w: 0 }, things = [], rider = null, colour = 'red', shown = 0, words = [390, 844], tell = false;
   const to = (key, goal, ms = 650, ease = inout) => new Promise(done => {
     tweens[key]?.done(); delete tweens[key]; if (still.matches || !ms || v[key] === goal) { v[key] = goal; wake(); return done(); }
@@ -100,11 +100,11 @@ Weglos.stage = (svg, onclimb) => {
   const man = { g: mk('g', {}, folk), up: true, bob: 0, bw: 0, shy: 0, sw: 0, trek: AWAY, phase: null }; man.g.innerHTML = person(); man.g.setAttribute('class', 'person');
   /* The landscape. v.trek: his altitude. v.map 0: close to him, the camera follows. 1: the whole mountain, from the valley (left) to the Großglockner, where the rope ends.
      X() gives the place of an altitude on the screen, for both views and everything between them. */
-  const small = () => wide ? Math.max(15, Math.min(23, W / 62)) : 15, s = () => v.gap / HEIGHT, near = () => W * (wide ? .0009 : .0013), left = () => W * .075, whole = () => Math.max(20, v.peak * W - 118 * s() - left()) / TOP;
+  const small = () => wide ? Math.max(15, Math.min(23, W / 62)) : 15, s = () => v.gap / HEIGHT, near = () => wide ? Math.max(2.6, W * .0032) : Math.max(2.1, W * .0062), left = () => W * .075, whole = () => Math.max(20, v.peak * W - 118 * s() - left()) / TOP;
   const scale = () => near() ** (1 - v.map) * whole() ** v.map, spot = () => v.mx * W + (left() + v.trek * whole() - v.mx * W) * v.map, X = a => spot() + (a - v.trek) * scale();
   const summit = () => { const x = X(TOP) + 118 * s(); return x > W + 60 ? x : x + (W + 60 - x) * (1 - v.land); }; // the end of the rope
-  const trees = []; for (let a = 140, i = 0; a < TOP - 150; a += 170, i++) if (a % 500 > 70 && a % 500 < 430 && !SUMMITS.some(o => Math.abs(o.alt - a) < 85)) trees.push({ a, k: [.58, .74, .48, .64][i % 4], g: mk('g', {}, wood) }); trees.forEach(t => { t.g.innerHTML = t.a < 1900 ? fir : rock; });
-  const poles = Array.from({ length: 7 }, (_, i) => { const a = 500 * (i + 1), g = mk('g', {}, posts); g.innerHTML = pylon(a); return { a, g }; });
+  const trees = []; for (let a = 26, i = 0; a < TOP - 40; a += 30 + [0, 17, 5, 26, 11][i % 5], i++) if (a % 100 > 9 && a % 100 < 91 && !SUMMITS.some(o => Math.abs(o.alt - a) < 20)) trees.push({ a, k: [.58, .74, .48, .64][i % 4], g: mk('g', {}, wood) }); trees.forEach(t => { t.g.innerHTML = t.a < 1900 ? fir : rock; });
+  const poles = Array.from({ length: 37 }, (_, i) => { const a = 100 * (i + 1), g = mk('g', {}, posts); g.innerHTML = pylon(a); return { a, g }; });
   const hills = mk('g', {}, land), track = mk('g', { fill: 'none' }, land), goal = mk('g', {}, land); goal.innerHTML = pylon(0); let trip = [];
   const peaks = SUMMITS.slice(0, -1).map(({ alt }, i) => { const g = mk('g', {}, hills), key = `peak${i}`; g.innerHTML = `<path d="M-14 6L-1 -11 2 -7 5 -9 14 -3Z" fill="#fff"/><g><path d="M0 -8V-33" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M1 -32H17V-20H1Z" fill="#fff"/><path d="M1 -32H17V-28H1ZM1 -24H17V-20H1Z" fill="#d9231a"/></g>`; v[key] = 1; return { g, flag: g.lastChild, alt, key, past: false }; }); // a snowy peak; once he is past it, a flag stands on it
   const tags = [0, 1].map(() => ({ e: mk('text', { 'font-family': 'Familjen Grotesk, sans-serif', 'font-weight': 700, fill: INK }, land), face: '', w: 0 }));
@@ -128,10 +128,10 @@ Weglos.stage = (svg, onclimb) => {
     run.setAttribute('stroke-dashoffset', (v.trek * scale() * 1.4 - (v.x + v.enter + v.leave + v.end) * W) % 44); const e = v.wipe * (W + H * .36); wipe.setAttribute('d', `M0 0H${e}L${e - H * .36} ${H}H0Z`);
     const size = s();
     { const x = spot(), k = v.ms, gone = (v.trek - man.trek) * scale() * (1 + .6 * v.map); man.trek = v.trek; man.g.style.display = man.up ? '' : 'none';
-      const walks = man.up && dt && Math.abs(gone) > .3 && !still.matches; if (walks || man.phase != null) { man.phase = walks ? ((man.phase ?? .06) - gone / (150 * k) + 9) % 1 : null; man.g.querySelector('[data-legs]').innerHTML = legs(man.phase); }
+      const walks = man.up && dt && Math.abs(gone) > .3 && Math.abs(gone) < 30 && !still.matches; if (walks || man.phase != null) { man.phase = walks ? ((man.phase ?? .06) - gone / (110 * k) + 9) % 1 : null; man.g.querySelector('[data-legs]').innerHTML = legs(man.phase); }
       man.g.setAttribute('transform', `translate(${(x + man.shy).toFixed(1)} ${(snowY(x) - (HEIGHT + 46 * Math.sin(Math.PI * v.hop) + man.bob) * k).toFixed(1)}) scale(${k.toFixed(3)})`); }
     for (const t of things) {
-      const [f, k] = t.where(size), x = f * W, vx = t.px === null || !dt ? 0 : (x - t.px) / dt, acc = dt ? (vx - t.v) / dt : 0; t.px = x; t.v = vx;
+      const [f, k] = t.where(size), x = f * W, road = t === rider ? (v.trek - (t.trek ?? v.trek)) * scale() * (1 - v.map) : 0, way = x - t.px + road, vx = t.px === null || !dt || Math.abs(way) > 200 ? 0 : way / dt, acc = dt ? (vx - t.v) / dt : 0; t.px = x; t.trek = v.trek; t.v = vx;
       if (t.free && dt && !still.matches) { const long = t.long * k; t.w += (-2100 / long * Math.sin(t.a) + Math.max(-9000, Math.min(9000, acc)) * (t.level ? .4 * Math.min(1, 480 / W) : .55) / long - 1.5 * t.w) * dt; t.a = Math.max(-1, Math.min(1, t.a + t.w * dt)); }
       const y = ropeY(x), seen = x > -260 * k && x < W + 260 * k; t.g.style.display = seen ? '' : 'none'; if (!seen) continue; t.x = x; t.y = y; t.k = k;
       t.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`); t.body.setAttribute('transform', `rotate(${(t.a * 57.3).toFixed(2)})`);
@@ -178,10 +178,10 @@ Weglos.stage = (svg, onclimb) => {
     async arrive(level, alt, rides) {
       const me = ++turn; if (rider) drop(rider); rider = null; paint(RIDES[level].sky); v.x = -1; mark(rides);
       if (!level) { rider = cargoOf(0, { where: s => [spot() / W + v.x, s] }, false); setTimeout(() => { if (me === turn) hop(420); }, 950); return to('x', 1.5, 2400, inout); }
-      here = alt; const climb = () => { to('alt', alt, 1900, inout); return to('trek', alt, 1900, inout); };
-      if (level === 1) return climb();
-      rider = cargoOf(level, { where: s => [spot() / W + v.x, s] }, false); await to('x', 0, 950, out); if (me !== turn) return; await hop(300); if (me !== turn) return;
-      man.up = false; rider.body.innerHTML = RIDES[level].draw(true); if (!still.matches) { pluck.w += 260; rider.w += .5; } return climb();
+      here = alt; const climb = (ms, ease) => { to('alt', alt, ms, ease); return to('trek', alt, ms, ease); };
+      if (level === 1) return climb(TRIP + 500, cruise(.08, .08));
+      rider = cargoOf(level, { where: s => [spot() / W + v.x, s] }, false); await to('x', 0, 800, out); if (me !== turn) return; await hop(260); if (me !== turn) return;
+      man.up = false; rider.body.innerHTML = RIDES[level].draw(true); if (!still.matches) { pluck.w += 260; rider.w += .5; } return climb(TRIP, cruise(.2, .28));
     },
     /* The whole round on one rope. small is the size of the rides, spots are shares of the width. */
     finish(levels, spots) { if (rider) drop(rider); rider = null; turn++; man.up = false; to('land', 0, 400); v.leave = 1; v.enter = 1; v.end = 0; api.minis = levels.map((level, i) => cargoOf(level, { where: s => [spots()[i] - (1 - share(v.end, i, levels.length, .12)) * 1.15, s] })); paint('blue'); return to('end', 1, 2200, t => t); },

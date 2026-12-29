@@ -65,8 +65,8 @@ The text decides how much snow it needs, and the rope takes the rest. On phones 
 
 | What | How long | How it moves |
 | --- | --- | --- |
-| Pick-up | 1.3 s | The empty ride comes up the rope and brakes, he jumps on. On foot he simply starts walking |
-| Trip | 1.9 s | Trees, or rocks above 1,900 m, pass by. The better the ride, the further and faster he goes. The altitude counts along, and a flag goes up on every summit he passes |
+| Pick-up | 1 s | The empty ride comes up the rope and brakes, he jumps on. On foot he simply starts walking |
+| Trip | 4.5 s, on foot 5 s | Trees, or rocks above 1,900 m, pass by. The road is as long as the metres won, and every trip takes the same time. So walking is slow and the Materialseilbahn is nine times as fast. The altitude counts along, and a flag goes up on every summit he passes |
 | Sky | 0.8 s | The new colour is pulled in along with the ride |
 | View button | 0.7 s | The view pulls back to the whole mountain, or closes in on him |
 | Next question | 1.1 s | He gets off, and the empty ride leaves uphill |
