@@ -43,8 +43,10 @@ button,input{font:inherit;color:inherit}
 .kicker:empty{display:none}
 [data-phase=end] .alt{font-size:var(--stop,60px);line-height:1.04;letter-spacing:-.025em;margin-top:2px;white-space:nowrap}
 [data-phase=end] .next{margin-top:12px;font-weight:400;max-width:24em}
-.tight .next,.short:not([data-far]) .next{display:none}
-.tight:not(.wide) .sky{left:var(--beside);top:16px}
+.short:not([data-far]) .next{display:none}
+.number{width:max-content;font-size:16px;line-height:1.2;font-weight:600;margin-bottom:3px;font-variant-numeric:tabular-nums} /* the question number stands in the same place on every screen of a question */
+.alt,.next{transition:transform .65s cubic-bezier(.65,0,.35,1),opacity .4s}
+.focus :is(.alt,.next){transform:translateY(-140px);opacity:0}
 
 /* Switch between the part around him and the whole mountain. A white square on phones, a quiet button with words on wide screens */
 .view{position:absolute;z-index:3;width:44px;height:44px;padding:0;border:0;border-radius:var(--corner);background:var(--snow);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;overflow:visible;font-size:17px;font-weight:600;white-space:nowrap}
@@ -107,38 +109,18 @@ section>.go,section>.row{margin-top:20px}
 .clock{display:flex;gap:2px;width:100%;height:14px;margin-top:5px}
 .clock i{flex:1;border-radius:1.5px;background:var(--off)}
 .clock i.on{background:var(--ink)}
-.under{width:100%;padding-top:8px;display:grid;grid-template:minmax(39px,auto) auto/auto auto auto;justify-content:space-between;column-gap:8px;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
-.notice{grid-column:1/-1;white-space:normal;text-wrap:balance;font-size:16px;font-weight:600;line-height:1.15}
+.under{width:100%;min-height:50px;padding-top:8px;display:flex;align-items:center;gap:0 18px;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.notice{flex:1;white-space:normal;text-wrap:balance;line-height:1.15}
 .notice:empty,.notice:not(:empty)~span{display:none}
-.under .skip{--layer:3px;grid-column:1/-1;justify-self:start;height:36px;padding:0 16px;font-size:15px} /* the way out for a question he can't answer */
+:is(.wide,.focus) .asks .notice{font-family:var(--loud);font-size:var(--name);font-weight:400;line-height:1.18;letter-spacing:-.01em}
+.skip{--layer:3px;margin-left:auto;height:36px;padding:0 14px;font:600 16px/1 var(--type)} /* the way out for a question he can't answer. It asks once before it does it */
+.skip.armed{background:var(--alarm);color:var(--snow);--a:var(--ochre);--b:var(--pale)}
 .skip:disabled{opacity:.45;pointer-events:none}
+.asks .skip{display:none}
+.short:not(.focus) .sure #tempo{display:none} /* the longer words need its room */
+#suggest{flex:none;flex-wrap:nowrap;margin-left:auto}
 .low .clock i.on{background:var(--alarm)}.low #secs{color:var(--alarm)}
 .shake{animation:shake .34s}
-.suggest{margin:12px 0 14px;display:grid;gap:12px}
-.suggest strong{font-size:var(--name);line-height:1.2}
-
-/* On touch screens the suggestion takes the place of question and field. The field stays focused, so the keyboard stays open. */
-.guess h2#text{display:none}
-.guess #form{position:absolute;left:0;right:0;bottom:60px;margin:0;opacity:0;pointer-events:none}
-.guess #field{caret-color:transparent;text-indent:-2000px} /* iOS draws the cursor even in an invisible field: no colour, and out of the picture */
-.guess .suggest{margin:0 0 8px;align-content:space-between;width:100%}
-.guess .suggest strong{font-size:var(--question);line-height:1.18;letter-spacing:-.015em}
-.guess :is(.go,.quiet){height:42px}
-
-/* Hardly any room above the keyboard: small phones and phones held sideways */
-.cramped{--question:min(4.7vw,18px)}
-.cramped.wide{--question:16px}
-.cramped:not(.wide) .sky{top:8px}
-.cramped:not(.wide) #alt{font-size:20px}
-.cramped .answer{margin-top:2px}
-.cramped .answer input{height:38px;font-size:22px}
-.cramped .send{--layer:3px;width:44px;height:30px}
-.cramped .clock{height:10px;margin-top:3px}
-.cramped .under{display:flex;align-items:center;min-height:35px;padding-top:5px;font-size:14.5px}
-.cramped .notice{flex:1;font-size:14px}
-.cramped .skip::before{inset:-9px -6px -13px}
-.cramped .under .skip{--layer:2px;flex:none;height:26px;padding:0 9px;font:600 14.5px/1 var(--type)}
-.cramped .guess :is(.go,.quiet){--layer:3px;height:34px;font-size:15px}
 
 /* Result: every ride on the rope can be tapped */
 .taps button{position:absolute;z-index:1;padding:0;border:0;border-radius:var(--corner);background:none;cursor:pointer;transform:translateX(-50%)}
@@ -153,7 +135,9 @@ dialog .line{margin:12px 0 14px;font-size:17px}
 .wide{--huge:min(7.6vw,12vh,150px);--question:min(2.65vw,4.3vh,52px);--name:min(2.8vw,4.5vh,54px);--text:min(1.7vw,2.7vh,32px)}
 .wide:not(.short) :is(.go,.quiet){height:clamp(48px,5.8vh,68px);padding:0 1.37em;font-size:clamp(17px,2.15vh,25px)}
 .wide:not(.short) :is(.under,.notice){font-size:clamp(16px,2.25vh,26px)}
-.wide:not(.short) .under .skip{--layer:4px;height:clamp(40px,4.8vh,56px);font-size:clamp(15px,1.9vh,22px)}
+.wide:not(.short) .under{min-height:clamp(56px,8.4vh,90px)}
+.wide:not(.short) .skip{--layer:4px;height:clamp(40px,4.8vh,56px);font-size:clamp(16px,2.1vh,24px)}
+.wide:not(.short) .number{font-size:clamp(16px,2.25vh,26px);margin-bottom:6px}
 .wide:not(.short) .clock{height:clamp(14px,2vh,24px);margin-top:8px}
 .wide:not(.short) .send{width:64px;height:46px}
 .wide #panel{left:55%;right:max(32px,4vw)}
@@ -171,6 +155,40 @@ dialog .line{margin:12px 0 14px;font-size:17px}
 .wide.short .view{height:38px;bottom:16px}
 .short :is(.go,.quiet){height:42px;padding:0 20px;font-size:16px}
 .short section>.go,.short section>.row{margin-top:10px}
+
+/* Writing on a touch screen: the scene has scrolled away. Question, field and clock at the top, a notice or "Meinst du" under them, then the keyboard */
+.focus:not(.wide,.cramped){--question:min(6vw,30px)}
+.focus .under{flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+.focus :not(.asks)>.under .notice:not(:empty)~span{display:block}
+.focus .notice{order:1;flex:0 0 100%;padding-top:12px}
+.focus .asks .notice{padding-top:4px}
+.focus #suggest{order:2;flex:0 0 100%;margin:12px 0 0}
+.focus #panel #ask{position:relative;animation-delay:.12s}
+.focus .skip{position:absolute;right:0;top:-56px;margin:0}
+.focus .asks .skip{display:block;visibility:hidden}
+.focus #view{display:none}
+
+/* Hardly any room above the keyboard: small phones and phones held sideways */
+.cramped:not(.wide){--question:5.4vw}
+.cramped .sky{top:12px}
+.cramped .skip{--layer:2px;top:-37px;height:29px;padding:0 9px;font-size:15px}
+.cramped .skip::before{inset:-8px -6px -11px}
+.cramped .answer{margin-top:2px}
+.cramped .answer input{height:38px;font-size:22px}
+.cramped .send{--layer:3px;width:44px;height:30px}
+.cramped .clock{height:10px;margin-top:3px}
+.cramped .under{padding-top:5px;font-size:15px}
+.cramped .notice{padding-top:7px}
+.cramped .asks .notice{font-size:18px;padding-top:3px}
+.cramped #suggest{margin-top:8px}
+.cramped #suggest>*{--layer:3px;height:34px;font-size:15px}
+.wide.focus #panel{left:var(--edge);right:var(--edge)}
+.wide.focus .sky{left:var(--edge);top:10px}
+.wide.focus .skip{top:-27px}
+.wide.focus .answer{margin-top:0}
+.wide.focus .under{flex-wrap:nowrap;justify-content:flex-start;align-items:center;padding-top:7px}
+.wide.focus .notice{flex:1;padding:0}
+.wide.focus #suggest{flex:none;margin:0 0 0 auto}
 
 @keyframes appear{from{opacity:0;transform:translateY(10px)}}
 @keyframes shake{20%{transform:translateX(-9px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}

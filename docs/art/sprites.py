@@ -18,8 +18,8 @@ def man(ph=None): e=empty((0,0,0),0,1); walker(e,ph or 0,K,ph is None)
 def carry(l,on):
     if l==2: e=empty((0,0,0)); keep=kit.clamp; kit.clamp=lambda *a:None; tbar(e,on,R); kit.clamp=keep; return
     q=SC.get(l,1); e=empty((0,0,R-DROP[l]),0,q); keep=kit.clamp; kit.clamp=lambda *a:None; ride(e,l,on); kit.clamp=keep
-def letter(ch,rod=.7,p=58): # sizes of the start screen: 1 unit = 1 px at 390 px width
-    f=p/U; s=1.46*f; rod*=f; x_=.53*s; cyl((0,0,R-rod/2-.05*f),.03*s,rod+.1*f,M('dark'),None); base=R-rod-x_
+def letter(ch,p=58): # sizes of the start screen: 1 unit = 1 px at 390 px width. All six stand on one line, the l is just taller
+    f=p/U; s=1.46*f; base=R-.7*f-.53*s; rod=R-base-(.70 if ch=='l' else .53)*s; cyl((0,0,R-rod/2-.05*f),.03*s,rod+.1*f,M('dark'),None)
     for j,(col,d) in enumerate([('#ffffff',.2),(OCHRE,.09),(PALE,.09),(ROSE,.09),(BLUE,.09)]):
         if _f[0] is None: _f[0]=bpy.data.fonts.load(FONT)
         cu=bpy.data.curves.new('t','FONT'); cu.body=ch; cu.font=_f[0]; cu.size=s; cu.align_x='CENTER'; cu.extrude=d*s/2-.002; cu.bevel_depth=.002; o=link(bpy.data.objects.new('t',cu),mat(col,.6,.2)); yaw=math.radians(-27); off=(sum([.2,.09,.09,.09,.09][:j])+d/2)*s-.28*s; o.rotation_euler=(math.pi/2,0,yaw); o.location=(-math.sin(yaw)*off,math.cos(yaw)*off,base)
@@ -41,7 +41,7 @@ B={2:(-175,90,-5,380),3:(-95,140,-5,310),4:(-115,115,-5,335),5:(-185,185,-5,330)
 for l,n in {2:'tbar',3:'chair',4:'gondola',5:'goods'}.items(): add(n,B[l],(lambda l:lambda:carry(l,True))(l)); add(n+'-empty',B[l],(lambda l:lambda:carry(l,False))(l)); add(n+'-shade',(-230,260,180,440),(lambda l:lambda:carry(l,True))(l),1,2)
 add('grip',(-50,50,-40,40),lambda:kit.clamp(empty((0,0,0)),R),3)
 add('clip',(-24,24,-18,18),lambda:box(0,0,R,.5*1.46*58/U,.16,.13*1.46*58/U,M('dark'),None,.02,(0,-math.atan(K),0)),4)
-for ch in 'weglos': add('letter-'+ch,(-48,58,-5,135),(lambda c:lambda:letter(c,.33 if c=='l' else .7))(ch),3.4)
+for ch in 'weglos': add('letter-'+ch,(-48,58,-5,135),(lambda c:lambda:letter(c))(ch),3.4)
 def post(): m=M('dark'); box(0,.1,R/2-.1,.12,.12,R+.2,m,None,.02); box(0,0,R-.12,.7,.3,.09,m,None,.03,(0,-math.atan(K),0))
 add('post',(-60,210,-20,350),post,2.4,1)
 for n in (3,5): add(f'sign{n}',(-62,62,46,108),(lambda n:lambda:box(0,0,R-.72,.2+.155*n,.06,.38,mat('#ffffff',.6,.2),None,.03))(n),2.6)
@@ -53,7 +53,7 @@ add('rock0',(-130,190,190,370),hp(1.15,.62,5.3,.4),2.2,1); add('rock1',(-130,190
 add('peak0',(-120,190,180,370),hp(1.5,.62,4.3,1),2.2,1); add('peak1',(-120,190,180,370),hp(1.2,.6,6.3,1),2.2,1)
 # Both ends of the rope. The same wheel turns it around in the valley and on the Grossglockner.
 def wheel(x,y,z): # three discs, like everything here a stack of layers
-    for r,h,dz,c in((.44,.05,.06,'dark'),(.36,.07,0,'cabin'),(.44,.05,-.06,'dark')): cyl((x,y,z+dz),r,h,M(c),None,bev=.012)
+    for r,h,dz,c in((.38,.05,.055,'dark'),(.31,.06,0,'cabin'),(.38,.05,-.055,'dark')): cyl((x,y,z+dz),r,h,M(c),None,bev=.012)
     cyl((x,y,z),.07,.3,M('dark'),None)
 TIP=R-150/U/cp # the summit is 150 units below the rope
 def glockner(front=True):
@@ -71,16 +71,21 @@ def top(on='top'): # the mountain with the shadow of the mast, or the mast as fa
     if on=='top': [setattr(o,'visible_camera',False) for o in b]
     else: [setattr(o,'is_holdout',True) for o in a if o.type=='CURVE']
 add('top',(-400,390,120,470),top,2.0); add('mast',(-70,70,-40,190),lambda:top('mast'),2.6)
-def base(): # the valley station: the rides come out of its right side
-    m=M('dark'); w=mat('#ffffff',.6,.2); n=10; z0,z1=-1.0,2.3; t=(z1-z0)/n
-    for i in range(n): box(-.78,.1,z0+(i+.5)*t,1.0+(.05 if i%2 else 0),1.0,t*.985,w,None,.02) # walls, in layers too
-    for x in(-1.16,-.40):
-        for y in(-.28,.48): box(x,y,2.8,.1,.1,1.2,m,None,.02)
-    box(-.48,.1,3.41,2.04,1.0,.08,m,None,.02)
-    for j,c in enumerate((BLUE,ROSE,PALE,OCHRE,RED)): box(-.48,.1,3.49+j*.08,2.04,1.0,.078,mat(c,.6,.2),None,.012)
-    box(-.48,.1,3.90,1.96,.94,.1,mat(SNOW,.85,.1),None,.045); wheel(0,.1,R)
-    box(-.78,-.43,1.52,.80,.06,.46,m,None,.03) # the game writes on it
-B0=(-200,120,-150,420); add('base',B0,base,2.4); add('base-shade',(-200,330,120,440),base,1,2)
+def base(): # the valley station: a wooden house under a roof that climbs like the rope. The rides come out of its right side
+    m=M('dark'); al=-math.atan(K); n=17; z0,z1=-.95,3.2; t=(z1-z0)/n; w=[mat(c,.7,.2) for c in('#c58f58','#b98149')]; x0,x1,yf,yb=-1.62,-.46,-.5,.62
+    top=lambda x:3.34+x*K; v=[(x,y,z) for y in(yf+.02,yb-.02) for x,z in((x0+.02,z0),(x1-.02,z0),(x1-.02,top(x1)),(x0+.02,top(x0)))]; mesh(v,[(0,1,2,3),(7,6,5,4),(0,3,7,4),(1,5,6,2),(3,2,6,7)],w[1],False)
+    for i in range(n): # boards, one layer each; the top ones get shorter where the roof comes down
+        z=z0+(i+.5)*t; lo=max(x0,(z+t/2-3.3)/K)
+        if lo<x1-.08: box((lo+x1)/2,(yf+yb)/2,z,x1-lo+(.03 if i%2 else 0),yb-yf+(.03 if i%2 else 0),t*.97,w[i%2],None,.015)
+    box((x0+x1)/2,(yf+yb)/2,-.72,x1-x0+.12,yb-yf+.12,1.0,mat(STONE,.8,.15),None,.03)
+    for y in(-.36,.5): box(.40,y,1.4,.09,.09,4.0,m,None,.02) # the open bay where the rides stop
+    def roof(dz,h,ex,c,bev=.012): box(-.56,.06,3.36-.56*K+dz,(2.5+ex)/math.cos(al),1.46+ex,h,c,None,bev,(0,al,0))
+    roof(0,.07,0,m); roof(.075,.07,.02,mat(RED,.6,.2)); roof(.15,.07,0,mat(OCHRE,.6,.2)); roof(.27,.17,-.07,mat(SNOW,.85,.1),.075)
+    wheel(0,.06,R); cyl((0,.06,3.2),.06,.35,m,None)
+    xm=-.87; box(xm,yf-.03,.02,.46,.05,1.16,m,None,.02) # door
+    box(xm,yf-.03,1.22,.66,.05,.44,mat('#ffffff',.6,.2),None,.02); [box(xm+d,yf-.055,1.22,.255,.05,.34,mat(OCHRE,.5,.3),None,.01) for d in(-.145,.145)] # window with the light on
+    box(xm,yf-.03,2.02,.62,.06,.42,m,None,.03) # the game writes on it
+B0=(-230,120,-150,420); add('base',B0,base,2.4); add('base-shade',(-230,330,120,440),base,1,2)
 if __name__=='__main__':
     dq=float(os.environ.get('Q','1'))
     for n in sys.argv[1:]:

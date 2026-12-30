@@ -8,11 +8,11 @@ window.Weglos = (() => {
   const HEIGHT = 310, SLOPE = 1 / 3, STEPS = 12;
   const ART = window.WEGLOS_ART ?? (document.currentScript?.src ?? '').replace(/[^/]*$/, '') + 'art/'; // the folder with the pictures: beside this file
   const BOX = {
-    'base-shade': [-142.0, 224.0, 272.0, 146.0], base: [-162.1, -114.6, 220.8, 484.6], 'chair-empty': [-63.5, -1.5, 102.7, 235.4], 'chair-shade': [14.0, 185.0, 181.0, 115.0],
+    'base-shade': [-182.0, 193.0, 405.0, 195.0], base: [-197.5, -115.4, 274.6, 498.8], 'chair-empty': [-63.5, -1.5, 102.7, 235.4], 'chair-shade': [14.0, 185.0, 181.0, 115.0],
     chair: [-63.5, -1.5, 203.5, 258.1], clip: [-21.8, -13.2, 43.5, 26.5], fir0: [-34.5, 189.1, 112.3, 135.0], fir1: [-31.8, 210.0, 96.8, 111.8],
     fir2: [-36.4, 173.6, 124.1, 152.3], 'gondola-empty': [-93.1, -2.3, 186.2, 284.2], 'gondola-shade': [-60.0, 185.0, 279.0, 154.0], gondola: [-93.1, -2.3, 186.2, 284.2],
     'goods-empty': [-156.5, -1.9, 313.1, 288.5], 'goods-shade': [-97.0, 186.0, 304.0, 156.0], goods: [-156.5, -1.9, 313.1, 303.8], grip: [-34.0, -25.7, 67.7, 44.0],
-    'letter-e': [-32.1, -0.9, 64.1, 90.9], 'letter-g': [-33.0, -0.9, 65.3, 101.5], 'letter-l': [-17.4, -0.9, 34.7, 69.7], 'letter-o': [-32.4, -0.9, 65.0, 90.6],
+    'letter-e': [-32.1, -0.9, 64.1, 90.9], 'letter-g': [-33.0, -0.9, 65.3, 101.5], 'letter-l': [-17.4, -0.9, 34.7, 90.3], 'letter-o': [-32.4, -0.9, 65.0, 90.6],
     'letter-s': [-30.9, -0.9, 61.5, 90.9], 'letter-w': [-44.2, -0.9, 88.2, 92.4], 'man-shade': [-22.0, 245.0, 145.0, 72.0], mast: [-48.1, -22.3, 96.2, 182.7],
     peak0: [-82.7, 252.7, 140.9, 79.5], peak1: [-54.5, 252.7, 93.6, 76.4], post: [-37.1, -6.7, 172.9, 317.9], rock0: [-58.2, 250.9, 105.9, 75.9],
     rock1: [-50.5, 265.5, 91.4, 62.7], sign3: [-36.6, 54.1, 73.1, 40.8], sign5: [-53.2, 54.1, 106.2, 40.8], still: [-55.0, 98.8, 112.3, 210.8],
@@ -40,7 +40,7 @@ window.Weglos = (() => {
   const walk = on => on ? person(.12) : '', by = name => on => art(on ? name : `${name}-empty`), empty = () => art('tbar-empty');
 
   /* What stands on the slope. Its foot is at (0,310) like his. */
-  const FIRS = ['fir0', 'fir1', 'fir2'], ROCKS = ['rock0', 'rock1'], fir = (i = 0) => art(FIRS[i % 3]), rock = (i = 0) => art(ROCKS[i % 2]), peak = (i = 0) => art(`peak${i % 2}`), top = () => art('top'), base = () => `${art('base')}<text x="-84" y="176" text-anchor="middle" font-family="${LOUD}" font-size="27" fill="${SNOW}">Tal</text>`;
+  const FIRS = ['fir0', 'fir1', 'fir2'], ROCKS = ['rock0', 'rock1'], fir = (i = 0) => art(FIRS[i % 3]), rock = (i = 0) => art(ROCKS[i % 2]), peak = (i = 0) => art(`peak${i % 2}`), top = () => art('top'), base = () => `${art('base')}<text x="-93.5" y="124" text-anchor="middle" font-family="${LOUD}" font-size="25" fill="${SNOW}">Tal</text>`;
   const flag = `<path d="M0 0V-46" stroke="${ROPE}" stroke-width="3.4"/><path d="M1.500 -46H31V-24H1.500Z" fill="#fff"/><path d="M1.500 -46H31V-38.700H1.500ZM1.500 -31.300H31V-24H1.500Z" fill="#cf3a22"/>`, TIP = { peak0: [1.2, 253.6], peak1: [-7.2, 253.6] };
 
   /* Level 0 is a missed question: the bar goes up without you. on: does it touch the snow (no swinging)? span: how far it reaches to the left and right */
