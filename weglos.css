@@ -107,9 +107,11 @@ section>.go,section>.row{margin-top:20px}
 .clock{display:flex;gap:2px;width:100%;height:14px;margin-top:5px}
 .clock i{flex:1;border-radius:1.5px;background:var(--off)}
 .clock i.on{background:var(--ink)}
-.under{width:100%;min-height:45px;padding-top:8px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
-.notice{white-space:normal;text-wrap:balance;font-size:16px;font-weight:600;line-height:1.15}
+.under{width:100%;padding-top:8px;display:grid;grid-template:minmax(39px,auto) auto/auto auto auto;justify-content:space-between;column-gap:8px;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.notice{grid-column:1/-1;white-space:normal;text-wrap:balance;font-size:16px;font-weight:600;line-height:1.15}
 .notice:empty,.notice:not(:empty)~span{display:none}
+.under .skip{--layer:3px;grid-column:1/-1;justify-self:start;height:36px;padding:0 16px;font-size:15px} /* the way out for a question he can't answer */
+.skip:disabled{opacity:.45;pointer-events:none}
 .low .clock i.on{background:var(--alarm)}.low #secs{color:var(--alarm)}
 .shake{animation:shake .34s}
 .suggest{margin:12px 0 14px;display:grid;gap:12px}
@@ -132,7 +134,9 @@ section>.go,section>.row{margin-top:20px}
 .cramped .answer input{height:38px;font-size:22px}
 .cramped .send{--layer:3px;width:44px;height:30px}
 .cramped .clock{height:10px;margin-top:3px}
-.cramped .under{min-height:24px;padding-top:5px;font-size:14.5px}
+.cramped .under{display:flex;align-items:center;min-height:35px;padding-top:5px;font-size:14.5px}
+.cramped .notice{flex:1;font-size:14px}
+.cramped .under .skip{--layer:2px;flex:none;height:26px;padding:0 9px;font:600 14.5px/1 var(--type)}
 .cramped .guess :is(.go,.quiet){--layer:3px;height:34px;font-size:15px}
 
 /* Result: every ride on the rope can be tapped */
@@ -148,6 +152,7 @@ dialog .line{margin:12px 0 14px;font-size:17px}
 .wide{--huge:min(7.6vw,12vh,150px);--question:min(2.65vw,4.3vh,52px);--name:min(2.8vw,4.5vh,54px);--text:min(1.7vw,2.7vh,32px)}
 .wide:not(.short) :is(.go,.quiet){height:clamp(48px,5.8vh,68px);padding:0 1.37em;font-size:clamp(17px,2.15vh,25px)}
 .wide:not(.short) :is(.under,.notice){font-size:clamp(16px,2.25vh,26px)}
+.wide:not(.short) .under .skip{--layer:4px;height:clamp(40px,4.8vh,56px);font-size:clamp(15px,1.9vh,22px)}
 .wide:not(.short) .clock{height:clamp(14px,2vh,24px);margin-top:8px}
 .wide:not(.short) .send{width:64px;height:46px}
 .wide #panel{left:55%;right:max(32px,4vw)}
@@ -162,6 +167,7 @@ dialog .line{margin:12px 0 14px;font-size:17px}
 .wide .kicker{font-size:min(2vw,3.4vh,32px)}
 .wide.high .brand{display:none}
 .wide.short{--text:14px;--name:21px}
+.wide.short .view{height:38px;bottom:16px}
 .short :is(.go,.quiet){height:42px;padding:0 20px;font-size:16px}
 .short section>.go,.short section>.row{margin-top:10px}
 

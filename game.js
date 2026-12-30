@@ -32,7 +32,7 @@
   const percent = left => Math.min(BONUS, Math.max(0, Math.ceil(left))), extra = (level, left) => Math.round(RIDES[level].gain * percent(left) / 100);
 
   /* State */
-  let q = 0, alt = 0, levels = [], names = [], gains = [], phase = 'start', left = SECONDS, ends = 0, ticking = 0, grace = 0, guess = null, asked = 0, picked = -1, hurried = 0, whole = false; // whole: the player has switched from the part around him to the whole mountain
+  let q = 0, alt = 0, levels = [], names = [], gains = [], passes = [], phase = 'start', left = SECONDS, ends = 0, ticking = 0, grace = 0, guess = null, asked = 0, typed = 0, picked = -1, hurried = 0, whole = false; // whole: the player has switched from the part around him to the whole mountain
   const game = $('game'), field = $('field'), finger = matchMedia('(pointer:coarse)'), stage = Weglos.stage($('stage'), a => { if (phase === 'ask' || phase === 'result') $('alt').textContent = metres(a); });
   const heights = () => { let a = 0; return gains.map(g => a = Math.min(TOP, a + g)); };
   const paint = sky => { game.dataset.sky = sky; stage.paint(sky); };
@@ -59,12 +59,12 @@
     const g = Math.max(air + 60, seen - foot - tall - air + x * SLOPE), top = Math.min(Math.max(8, g - x * SLOPE + air), typing ? seen - foot - tall : H);
     const now = [phase, far, W, H, wide, Math.round(g), Math.round(top)].join(); if (now === laid) return; laid = now;
     panel.style.transition = ms && last === phase ? `top ${ms}ms cubic-bezier(.65,0,.35,1)` : 'none'; last = phase; panel.style.top = `${top}px`;
-    let gap; if (phase === 'start') gap = wide ? Math.min(160 * W * .6 / 390 + 16, g - W * .58 * SLOPE - 40) : Math.min(290 * W / 390, g - W * .86 * SLOPE - 36);
+    let gap; /* 118: on a small phone the station needs room below the altitude */ if (phase === 'start') gap = wide ? Math.min(160 * W * .6 / 390 + 16, g - W * .58 * SLOPE - 40) : Math.min(290 * W / 390, g - W * .86 * SLOPE - 36);
     else if (phase === 'end') gap = HEIGHT * rest.size;
     else if (far && typing && !wide) gap = seen < 300 ? 34 : 60;
     else if (typing && !far) gap = wide ? Math.max(70, g - 92 - W * .06) : HEIGHT * Math.max(.3, Math.min(W / 390, 1.25, (g - 16) / 238));
     else if (far) gap = Math.max(wide ? 70 : 56, Math.min(HEIGHT * (wide ? Math.min(W / 2500, H / 1500) : W / 1180), g - .9 * W * SLOPE - 16, wide ? H : g - (x + 190) * SLOPE - 104));
-    else gap = Math.min(g - place() * W * SLOPE - (wide ? H * (H < 600 ? .17 : .215) : H < 600 ? 62 : 104 + W * .1), HEIGHT * (wide ? H / 690 : Math.min(W / 388, 1.9)));
+    else gap = Math.min(g - place() * W * SLOPE - (wide ? H * (H < 600 ? .17 : .215) : H < 600 ? (heights().at(-2) > 60 ? 62 : 118) : 104 + W * .1), HEIGHT * (wide ? H / 690 : Math.min(W / 388, 1.9)));
     if (!(far && typing) && phase !== 'end') gap = Math.max(50, gap); game.classList.toggle('high', (phase === 'end' || far ? g - gap : g) - W * .92 * SLOPE < 90);
     /* The person: beside the altitude while typing, in the middle of the scene otherwise. On the start screen he waits below the name */
     const s = gap / HEIGHT, at = phase === 'start' ? (wide ? .69 : .8) : typing && !wide ? (74 * s + 14) / W : place(), size = far && typing && !wide ? (seen < 300 ? .12 : .19) : phase === 'start' ? (wide ? Math.min(1.1, H / 900, (gap - 20) / 265) : Math.min(.6 * W / 390, gap / 380)) : s;
@@ -88,7 +88,7 @@
   const reading = () => left > SECONDS;
   function clock() {
     const s = Math.max(0, Math.ceil(left)), reads = reading(), put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
-    put('secs', reads ? 'Uhr startet gleich' : `${s} s`); put('tempo', reads ? '' : `Tempo +${percent(left)} %`); const lit = reads ? Math.floor(SECONDS * (1 - (left - SECONDS) / READ)) : s; if (lit !== slices) { slices = lit; [...$('clock').children].forEach((e, i) => e.classList.toggle('on', i < lit)); } $('ask').classList.toggle('low', left <= 10); $('ask').classList.toggle('reads', reads); $('send').disabled = reads; if (ticking && s <= 10 && s > 0 && s !== hurried) { hurried = s; stage.hurry(); }
+    put('secs', reads ? 'Uhr startet gleich' : `${s} s`); put('tempo', reads ? '' : `${game.matches('.cramped:not(.wide)') ? '' : 'Tempo '}+${percent(left)} %`); const lit = reads ? Math.floor(SECONDS * (1 - (left - SECONDS) / READ)) : s; if (lit !== slices) { slices = lit; [...$('clock').children].forEach((e, i) => e.classList.toggle('on', i < lit)); } $('ask').classList.toggle('low', left <= 10); $('ask').classList.toggle('reads', reads); $('send').disabled = $('skip').disabled = reads; if (ticking && s <= 10 && s > 0 && s !== hurried) { hurried = s; stage.hurry(); }
   }
   const start = () => { ends = performance.now() + left * 1000; clearInterval(ticking); ticking = setInterval(tick, 100); clock(); };
   const hold = () => { if (ticking) left = Math.max(0, (ends - performance.now()) / 1000); clearInterval(ticking); ticking = 0; clock(); };
@@ -101,11 +101,11 @@
   const count = () => { $('count').textContent = `Frage ${q + 1}/${Q.length}`; $('count').setAttribute('aria-label', `Frage ${q + 1} von ${Q.length}`); };
   function ask(time = SECONDS + READ, typed = '', ms) {
     left = time; guess = null; $('text').textContent = Q[q].text; field.value = typed; field.readOnly = false; $('ask').classList.remove('guess'); $('suggest').style.minHeight = ''; $('notice').textContent = ''; count(); next();
-    $('suggest').hidden = true; $('form').hidden = false; show('ask', ms); field.focus({ preventScroll: true }); pin(); paint('ice'); stage.wait(); start();
+    $('suggest').hidden = true; $('form').hidden = false; $('skip').style.visibility = ''; show('ask', ms); field.focus({ preventScroll: true }); pin(); paint('ice'); stage.wait(); start();
   }
   function say(text) { $('notice').textContent = text; const f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); field.select(); stage.jerk(); }
   function suggest(answer, last) {
-    guess = answer; asked = performance.now(); $('notice').textContent = ''; $('maybe').textContent = `Meinst du ${answer[0]}?`;
+    guess = answer; asked = performance.now(); $('skip').style.visibility = 'hidden'; $('notice').textContent = ''; $('maybe').textContent = `Meinst du ${answer[0]}?`;
     if (finger.matches) { $('suggest').style.minHeight = `${$('form').offsetTop + $('form').offsetHeight - $('text').offsetTop}px`; $('ask').classList.add('guess'); $('suggest').hidden = false; } // takes the place of question and field, and the keyboard stays open
     else { field.readOnly = true; $('form').hidden = true; $('suggest').hidden = false; $('yes').focus({ preventScroll: true }); }
     fit(280);
@@ -119,22 +119,26 @@
   }
   function timeUp() { if (guess) return expire(); const r = check(field.value, Q[q].answers); if (r.type === 'match') settle(r.answer); else if (r.type === 'near') suggest(r.answer, true); else settle(null); }
 
+  /* Skipping counts like a question that ran out of time: no metres. A tap right after a key is taken for a slip of the thumb */
+  function skip() { if (phase === 'ask' && !reading() && !guess && performance.now() - typed > 500) settle(null, true); }
+  const miss = i => passes[i] ? 'Ausgelassen' : 'Zeit ist um', called = i => levels[i] ? RIDES[levels[i]].name : miss(i);
+
   const over = () => levels.length >= Q.length || alt >= TOP;
-  function settle(answer) {
+  function settle(answer, pass = false) {
     if (phase !== 'ask') return; hold(); clearTimeout(grace); field.blur(); const level = answer ? answer[1] : 0, before = alt, r = RIDES[level], fast = extra(level, left), gain = r.gain + fast, says = r.says[levels.filter(l => l === level).length % r.says.length];
-    levels.push(level); names.push(answer ? answer[0] : ''); gains.push(gain); alt = Math.min(TOP, alt + gain);
-    $('gain').innerHTML = answer ? `<i>+</i>${metres(gain)}` : 'Zeit ist um.'; $('on').classList.toggle('win', !!answer); $('fast').textContent = fast ? `davon ${metres(fast)} fürs Tempo` : ''; $('gain').classList.toggle('quietly', !answer); $('name').textContent = answer ? answer[0] : `Du bleibst auf ${metres(alt)}.`; $('level').textContent = answer ? `${r.name}. ${says}` : says;
+    levels.push(level); names.push(answer ? answer[0] : ''); gains.push(gain); passes.push(pass); alt = Math.min(TOP, alt + gain);
+    $('gain').innerHTML = answer ? `<i>+</i>${metres(gain)}` : `${miss(levels.length - 1)}.`; $('on').classList.toggle('win', !!answer); $('fast').textContent = fast ? `davon ${metres(fast)} fürs Tempo` : ''; $('gain').classList.toggle('quietly', !answer); $('name').textContent = answer ? answer[0] : `Du bleibst auf ${metres(alt)}.`; $('level').textContent = answer ? `${r.name}. ${says}` : says;
     $('on').textContent = over() ? 'Zum Ergebnis' : 'Weiter'; if (r.gain) $('next').textContent = ''; show('result'); game.dataset.sky = r.sky; const round = levels, count = levels.length; stage.arrive(level, alt).then(() => { if (phase === 'result' && levels === round && levels.length === count) next(before); }); $('on').focus({ preventScroll: true });
   }
 
   /* Result: the round as seven rides on one rope */
   function wish(n) { const gap = n.alt - alt, missed = levels.reduce((sum, l, i) => sum + RIDES[l].gain + extra(l, SECONDS) - gains[i], 0); if (gap > 100 && gap <= missed && !levels.includes(0)) return 'Etwas schneller, und du wärst oben gewesen.'; const r = RIDES.find(o => o.gain >= gap); return !r ? 'Morgen ist auch noch ein Tag.' : r.name === 'Zu Fuß' ? 'Das wäre sich zu Fuß ausgegangen.' : `${{ Schlepplift: 'Ein', Sessellift: 'Ein' }[r.name] ?? 'Eine'} ${r.name} mehr, und du wärst oben gewesen.`; }
-  function pick(i) { picked = picked === i ? -1 : i; stage.choose(picked); $('detail').textContent = picked < 0 ? $('detail').dataset.rest : levels[i] ? `${names[i]}. ${RIDES[levels[i]].name}, +${metres(gains[i])}.` : `Frage ${i + 1}: Zeit ist um.`; [...$('taps').children].forEach((b, n) => b.setAttribute('aria-pressed', n === picked)); }
+  function pick(i) { picked = picked === i ? -1 : i; stage.choose(picked); $('detail').textContent = picked < 0 ? $('detail').dataset.rest : levels[i] ? `${names[i]}. ${RIDES[levels[i]].name}, +${metres(gains[i])}.` : `Frage ${i + 1}: ${miss(i)}.`; [...$('taps').children].forEach((b, n) => b.setAttribute('aria-pressed', n === picked)); }
   function finish(ms) {
     const p = passed(alt), n = upcoming(alt); picked = -1; stage.skip(); $('next').textContent = 'Tippe eine Fahrt an, dann siehst du die Antwort.'; $('kicker').textContent = p ? 'Endstation' : 'Noch im Tal'; $('alt').textContent = p ? p.name : 'Talstation';
     $('final').textContent = metres(alt); $('summary').textContent = n ? `Bis ${to(n)} fehlen ${metres(n.alt - alt)}.` : 'Weiter hinauf geht es in Österreich nicht.';
     $('detail').textContent = $('detail').dataset.rest = n ? wish(n) : 'Bitte alle aussteigen.';
-    $('taps').replaceChildren(...levels.map((l, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Frage ${i + 1}: ${names[i] ? names[i] + ', ' : ''}${RIDES[l].name}, ${metres(gains[i])}`); b.setAttribute('aria-pressed', false); b.onclick = () => pick(i); return b; }));
+    $('taps').replaceChildren(...levels.map((l, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Frage ${i + 1}: ${names[i] ? names[i] + ', ' : ''}${called(i)}, ${metres(gains[i])}`); b.setAttribute('aria-pressed', false); b.onclick = () => pick(i); return b; }));
     show('end', ms); game.dataset.sky = 'blue'; stage.finish(levels, spots); $('share').focus({ preventScroll: true });
   }
 
@@ -151,13 +155,13 @@
   }
   let file = null, url = '';
   $('share').onclick = async () => {
-    const b = $('share'); b.disabled = true; try { const blob = await picture(); file = new File([blob], 'weglos.png', { type: 'image/png' }); URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('picture').src = url; $('picture').alt = `weglos: ${metres(alt)}, ${levels.map(l => RIDES[l].name).join(', ')}`; } finally { b.disabled = false; }
+    const b = $('share'); b.disabled = true; try { const blob = await picture(); file = new File([blob], 'weglos.png', { type: 'image/png' }); URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('picture').src = url; $('picture').alt = `weglos: ${metres(alt)}, ${levels.map((l, i) => called(i)).join(', ')}`; } finally { b.disabled = false; }
     const can = !!navigator.canShare?.({ files: [file] }); $('send-card').hidden = !can; $('how').textContent = can ? 'Deine Antworten sind nicht drauf.' : finger.matches ? 'Bild lange drücken und sichern. Deine Antworten sind nicht drauf.' : 'Rechtsklick auf das Bild, dann sichern oder kopieren. Deine Antworten sind nicht drauf.'; $('card').showModal();
   };
   $('send-card').onclick = () => navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') { $('send-card').hidden = true; $('how').textContent = 'Teilen geht hier nicht. Bild lange drücken und sichern.'; } });
   $('close').onclick = () => $('card').close(); $('card').onclick = e => { if (e.target === $('card')) $('card').close(); };
 
-  function begin() { q = 0; whole = false; alt = 0; levels = []; names = []; gains = []; stage.clear(); stage.put('alt', 0); ask(); }
+  function begin() { q = 0; whole = false; alt = 0; levels = []; names = []; gains = []; passes = []; stage.clear(); stage.put('alt', 0); ask(); }
   /* The example on the start screen: two answers and what picks him up for them */
   for (const e of document.querySelectorAll('[data-ride]')) { const level = +e.dataset.ride; e.innerHTML = `<path d="M0 0H164V72L0 126.700Z" fill="${SKY[RIDES[level].sky]}"/><g transform="translate(78 -16) scale(.335)">${Weglos.scene(level, -240, 262, `<g transform="translate(158 -76) scale(1.05)">${level === 1 ? Weglos.fir(0) : Weglos.rock(0)}</g>`)}</g>`; }
   document.querySelector('#view .near').innerHTML = Weglos.art('still');
@@ -168,9 +172,10 @@
   game.addEventListener('click', e => { if (phase === 'ask' && !field.readOnly && !e.target.closest('#suggest, #view')) field.focus({ preventScroll: true }); });
   document.addEventListener('touchmove', e => { if (!e.target.closest?.('dialog')) e.preventDefault(); }, { passive: false }); // the page itself never scrolls
   field.addEventListener('beforeinput', e => { if (reading() || (guess && e.inputType !== 'insertLineBreak')) e.preventDefault(); }); // Enter still says Ja
-  field.oninput = () => { if (reading()) { field.value = ''; return; } $('notice').textContent = ''; stage.key(); };
+  field.oninput = () => { if (reading()) { field.value = ''; return; } typed = performance.now(); $('notice').textContent = ''; stage.key(); };
+  $('skip').onclick = skip;
   $('yes').onclick = () => settle(guess);
-  $('no').onclick = () => { if (left <= 0) return settle(null); guess = null; $('suggest').hidden = true; $('suggest').style.minHeight = ''; $('ask').classList.remove('guess'); $('form').hidden = false; field.readOnly = false; field.focus({ preventScroll: true }); fit(280); };
+  $('no').onclick = () => { if (left <= 0) return settle(null); guess = null; $('skip').style.visibility = ''; $('suggest').hidden = true; $('suggest').style.minHeight = ''; $('ask').classList.remove('guess'); $('form').hidden = false; field.readOnly = false; field.focus({ preventScroll: true }); fit(280); };
   $('on').onclick = () => { if (over()) return finish(); stage.skip(); q++; ask(); };
   $('view').onclick = () => { whole = !whole; fit(700); }; // stays as chosen until the end of the round
   addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.dataset.keys = ''; }); // focus rings only for people who tab
@@ -180,9 +185,9 @@
   refit(); document.fonts?.ready.then(() => fit(0)); stage.hello(); setInterval(() => { if (phase === 'start' && !document.hidden) stage.gust(); }, 5200);
 
   /* A republish reloads the page: carry the round over */
-  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ q, levels, names, gains, phase, left: ticking ? (ends - performance.now()) / 1000 : left, typed: field.value }));
+  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ q, levels, names, gains, passes, phase, left: ticking ? (ends - performance.now()) / 1000 : left, typed: field.value }));
   const restore = d => {
-    if (!d?.levels || d.phase === 'start') return; levels = d.levels.map(Number); names = d.names ?? levels.map(() => ''); gains = d.gains ?? levels.map(l => RIDES[l].gain); q = d.q; alt = heights().at(-1) ?? 0; stage.put('alt', alt); 
+    if (!d?.levels || d.phase === 'start') return; levels = d.levels.map(Number); names = d.names ?? levels.map(() => ''); gains = d.gains ?? levels.map(l => RIDES[l].gain); passes = d.passes ?? []; q = d.q; alt = heights().at(-1) ?? 0; stage.put('alt', alt); 
     if (d.phase !== 'end') stage.place(alt);
     if (d.phase === 'end' || (d.phase === 'result' && over())) return finish(0); if (d.phase === 'result') { q = levels.length; return ask(); } ask(Math.max(5, d.left), d.typed, 0);
   };
