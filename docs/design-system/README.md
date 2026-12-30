@@ -6,7 +6,7 @@ weglos is a daily quiz in which rarer correct answers take you higher up the mou
 
 The whole screen is one rope, one slope and one colour, and everything on it is built from layers. One person travels through all of it, and your answer decides which ride picks him up.
 
-- **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it. In a round it begins at the station „Tal“ and ends on the peak of the Großglockner, and the same red and black wheel turns it around at both ends.
+- **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it. In a round it begins at the wooden valley station „Tal“ and ends on the peak of the Großglockner, and the same red and black wheel turns it around at both ends.
 - **One slope.** The snow is where the text stands. There are no cards and no boxes.
 - **One colour.** The sky is a flat field, and each ride brings its own.
 - **Layers.** Trees, rocks, snow and letters are stacks of thin sheets. The same idea returns in the interface: a button is a slab on two coloured sheets, and the clock is 30 slices.
@@ -39,7 +39,7 @@ Levels 1 to 5 have three remarks each, so a round rarely repeats one. All of the
 - **Skies** are calm and slightly dusty, one flat colour for each situation. `sky-red` is the start screen, `sky-ice` is every question, `sky-blue` is the result. The other skies belong to a ride. In the code they have the same names without `sky-`.
 - **Layers** are the stronger versions of the same colours: `ochre`, `pale`, `rose`, `blue`, `vermilion`. They appear in thin edges, letters, icons and in what he wears. Never use one as a background.
 - Text on a sky is `ink`. Only `sky-red` and `sky-blue` carry `snow` text.
-- Text in the snow is always `ink`, also the answer you are typing. `alarm` is only for the last 10 seconds and the cursor.
+- Text in the snow is always `ink`, also the answer you are typing. `alarm` is only for the last 10 seconds, the cursor and the skip button when it asks once more.
 - The interface has no gradients, blurred shadows or outlines. Real shadows exist only in the pictures. There is one theme, and the game looks the same in light and dark mode.
 
 ## Type
@@ -64,11 +64,11 @@ The game is made for phones first.
 | | Phone and upright tablet | Landscape from 760px and phones held sideways |
 | --- | --- | --- |
 | Snow and text | Bottom, full width | Lower right |
-| Person and ride | Centre. Left while typing | Left third |
+| Person and ride | Centre. Right of the valley station before the first ride | Left third |
 | View button | Top right, a white square | Bottom left, with words |
-| Altitude | Top left. Beside him while typing | Top left |
+| Question number and altitude | Top left. The number always, the altitude while the scene is in view | Top left |
 
-The text decides how much snow it needs, and the rope takes the rest. On phones and tablets a question always uses only the part above the keyboard, whether the keyboard is open or not, so nothing jumps when it opens, closes or comes back. „Meinst du …?“ takes the place of the question and answer line there, and the keyboard stays open. Tap targets are at least 48px high, and the layers under a button belong to it.
+The text decides how much snow it needs, and the rope takes the rest. On touch screens there is a second layout for answering: as long as the keyboard is open, only the question number, „Weiß nicht“, the question, the answer line and the clock are on the screen, and everything else has scrolled away. „Meinst du …?“ and every notice stand right under the answer line, and nothing covers the question. When the keyboard closes, the scene comes back. Tablets with a real keyboard keep the scene. Under 360px of free height the same layout gets tighter. Tap targets are at least 48px high, and the layers under a button belong to it.
 
 ## Motion
 
@@ -81,7 +81,8 @@ The text decides how much snow it needs, and the rope takes the rest. On phones 
 | View button | 0.7 s | The view pulls back to the whole mountain, or closes in on him |
 | Next question | 1.1 s | He gets off, and the empty ride leaves uphill |
 | Missed or skipped question | 2.4 s | An empty bar passes. He jumps for it and misses |
-| Typing | Short | He nods with every key, and the rope trembles |
+| Answering on a phone | 0.65 s | The scene scrolls up and away, and comes back with the ride |
+| Typing | – | Nothing in the picture moves |
 | Wrong try | 0.34 s | He shakes his head, and the answer line shakes |
 | Reading time | 3 s | The empty clock fills up slice by slice and the send button is pale. Then one slice goes out every second |
 | Button | 0.08 s | It goes down 6px when pressed, and its two layers are pushed together |
@@ -107,6 +108,7 @@ Write like a dry, friendly hut landlord: short, and never trying to be funny. Th
 | Several matches | Bitte genauer. |
 | Typo | Meinst du Wörthersee? |
 | Skip button | Weiß nicht |
+| Skip button, first tap | Sicher? Nochmal drücken |
 | Time is up | Zeit ist um. Du bleibst auf 1.350 m. |
 | Skipped | Ausgelassen. Du bleibst auf 1.350 m. |
 | Summit passed | Schöckl geschafft. Ötscher: noch 193 m |

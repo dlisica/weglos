@@ -10,8 +10,6 @@ export interface Stage {
   /** The letters of the name ride in. */
   hello(): Promise<void>;
   gust(): void;
-  /** He nods with a key press. */
-  key(): void;
   /** He shakes his head at a wrong try, and the rope shakes too. */
   jerk(): void;
   /** He jumps, once for each of the last 10 seconds. */

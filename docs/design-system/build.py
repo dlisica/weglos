@@ -17,7 +17,7 @@ open(os.path.join(out, 'bundle.css'), 'w', encoding='utf-8').write(f'''@import u
 @layer defaults{{:root{{{root}
 }}}}
 body{{margin:0;background:var(--snow);color:var(--ink);font:400 17px/1.32 var(--type)}}
-''' + cut('*{box-sizing', 'body{position') + cut('h1,h2,p{margin', '.unseen') + cut('/* The person breathes', '/* Result: every ride') + cut('@keyframes appear', '@media (prefers') + '''.stage{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+''' + cut('*{box-sizing', 'body{position') + cut('h1,h2,p{margin', '.unseen') + cut('/* The person breathes', '/* Result: every ride') + cut('/* Writing on a touch screen', '/* Hardly any room') + cut('@keyframes appear', '@media (prefers') + '''.stage{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ''')
 print({n: os.path.getsize(os.path.join(out, n)) // 1024 for n in ('bundle.js', 'bundle.css')}, 'KB')
