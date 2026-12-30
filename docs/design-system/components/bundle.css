@@ -99,13 +99,14 @@ section>.go,section>.row{margin-top:20px}
 .under{width:100%;min-height:50px;padding-top:8px;display:flex;align-items:center;gap:0 18px;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
 .notice{flex:1;white-space:normal;text-wrap:balance;line-height:1.15}
 .notice:empty,.notice:not(:empty)~span{display:none}
-:is(.wide,.focus) .asks .notice{font-family:var(--loud);font-size:var(--name);font-weight:400;line-height:1.18;letter-spacing:-.01em}
-.skip{--layer:3px;margin-left:auto;height:36px;padding:0 14px;font:600 16px/1 var(--type)} /* the way out for a question he can't answer. It asks once before it does it */
+.wide:not(.short) .asks .notice{font-family:var(--loud);font-weight:400;line-height:1.18;letter-spacing:-.01em}
+.skip,#suggest>*{--layer:3px;height:36px;padding:0 14px;font:600 16px/1 var(--type)}
+.skip{margin-left:auto} /* the way out for a question he can't answer. It asks once before it does it */
 .skip.armed{background:var(--alarm);color:var(--snow);--a:var(--ochre);--b:var(--pale)}
 .skip:disabled{opacity:.45;pointer-events:none}
 .asks .skip{display:none}
 .short:not(.focus) .sure #tempo{display:none} /* the longer words need its room */
-#suggest{flex:none;flex-wrap:nowrap;margin-left:auto}
+#suggest{flex:none;flex-wrap:nowrap;gap:10px;margin-left:auto} /* as small as the skip button, whose place it takes */
 .low .clock i.on{background:var(--alarm)}.low #secs{color:var(--alarm)}
 .shake{animation:shake .34s}
 
@@ -114,8 +115,8 @@ section>.go,section>.row{margin-top:20px}
 .focus .under{flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
 .focus :not(.asks)>.under .notice:not(:empty)~span{display:block}
 .focus .notice{order:1;flex:0 0 100%;padding-top:12px}
-.focus .asks .notice{padding-top:4px}
-.focus #suggest{order:2;flex:0 0 100%;margin:12px 0 0}
+.focus .asks .under{flex-wrap:nowrap;align-items:center}
+.focus .asks .notice{order:0;flex:1;padding:0}
 .focus #panel #ask{position:relative;animation-delay:.12s}
 .focus .skip{position:absolute;right:0;top:-56px;margin:0}
 .focus .asks .skip{display:block;visibility:hidden}

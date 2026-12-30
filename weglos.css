@@ -112,13 +112,14 @@ section>.go,section>.row{margin-top:20px}
 .under{width:100%;min-height:50px;padding-top:8px;display:flex;align-items:center;gap:0 18px;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
 .notice{flex:1;white-space:normal;text-wrap:balance;line-height:1.15}
 .notice:empty,.notice:not(:empty)~span{display:none}
-:is(.wide,.focus) .asks .notice{font-family:var(--loud);font-size:var(--name);font-weight:400;line-height:1.18;letter-spacing:-.01em}
-.skip{--layer:3px;margin-left:auto;height:36px;padding:0 14px;font:600 16px/1 var(--type)} /* the way out for a question he can't answer. It asks once before it does it */
+.wide:not(.short) .asks .notice{font-family:var(--loud);font-weight:400;line-height:1.18;letter-spacing:-.01em}
+.skip,#suggest>*{--layer:3px;height:36px;padding:0 14px;font:600 16px/1 var(--type)}
+.skip{margin-left:auto} /* the way out for a question he can't answer. It asks once before it does it */
 .skip.armed{background:var(--alarm);color:var(--snow);--a:var(--ochre);--b:var(--pale)}
 .skip:disabled{opacity:.45;pointer-events:none}
 .asks .skip{display:none}
 .short:not(.focus) .sure #tempo{display:none} /* the longer words need its room */
-#suggest{flex:none;flex-wrap:nowrap;margin-left:auto}
+#suggest{flex:none;flex-wrap:nowrap;gap:10px;margin-left:auto} /* as small as the skip button, whose place it takes */
 .low .clock i.on{background:var(--alarm)}.low #secs{color:var(--alarm)}
 .shake{animation:shake .34s}
 
@@ -136,7 +137,7 @@ dialog .line{margin:12px 0 14px;font-size:17px}
 .wide:not(.short) :is(.go,.quiet){height:clamp(48px,5.8vh,68px);padding:0 1.37em;font-size:clamp(17px,2.15vh,25px)}
 .wide:not(.short) :is(.under,.notice){font-size:clamp(16px,2.25vh,26px)}
 .wide:not(.short) .under{min-height:clamp(56px,8.4vh,90px)}
-.wide:not(.short) .skip{--layer:4px;height:clamp(40px,4.8vh,56px);font-size:clamp(16px,2.1vh,24px)}
+.wide:not(.short) .skip,.wide:not(.short) #suggest>*{--layer:4px;height:clamp(40px,4.8vh,56px);font-size:clamp(16px,2.1vh,24px)}
 .wide:not(.short) .number{font-size:clamp(16px,2.25vh,26px);margin-bottom:6px}
 .wide:not(.short) .clock{height:clamp(14px,2vh,24px);margin-top:8px}
 .wide:not(.short) .send{width:64px;height:46px}
@@ -161,8 +162,8 @@ dialog .line{margin:12px 0 14px;font-size:17px}
 .focus .under{flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
 .focus :not(.asks)>.under .notice:not(:empty)~span{display:block}
 .focus .notice{order:1;flex:0 0 100%;padding-top:12px}
-.focus .asks .notice{padding-top:4px}
-.focus #suggest{order:2;flex:0 0 100%;margin:12px 0 0}
+.focus .asks .under{flex-wrap:nowrap;align-items:center}
+.focus .asks .notice{order:0;flex:1;padding:0}
 .focus #panel #ask{position:relative;animation-delay:.12s}
 .focus .skip{position:absolute;right:0;top:-56px;margin:0}
 .focus .asks .skip{display:block;visibility:hidden}
@@ -179,16 +180,14 @@ dialog .line{margin:12px 0 14px;font-size:17px}
 .cramped .clock{height:10px;margin-top:3px}
 .cramped .under{padding-top:5px;font-size:15px}
 .cramped .notice{padding-top:7px}
-.cramped .asks .notice{font-size:18px;padding-top:3px}
-.cramped #suggest{margin-top:8px}
-.cramped #suggest>*{--layer:3px;height:34px;font-size:15px}
+.cramped .asks .notice{padding:0}
+.cramped #suggest>*{height:32px;font-size:15px}
 .wide.focus #panel{left:var(--edge);right:var(--edge)}
 .wide.focus .sky{left:var(--edge);top:10px}
 .wide.focus .skip{top:-27px}
 .wide.focus .answer{margin-top:0}
 .wide.focus .under{flex-wrap:nowrap;justify-content:flex-start;align-items:center;padding-top:7px}
 .wide.focus .notice{flex:1;padding:0}
-.wide.focus #suggest{flex:none;margin:0 0 0 auto}
 
 @keyframes appear{from{opacity:0;transform:translateY(10px)}}
 @keyframes shake{20%{transform:translateX(-9px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
