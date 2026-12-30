@@ -4,7 +4,7 @@
 <script>{
 const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
 const box = document.querySelector('.pick'); let whole = false;
-const fit = (ms = 0) => { const r = size(), wide = r.width > 700, g = 300 + Math.min(100, r.width * .1), gap = whole ? 100 : 230, mx = wide ? .3 : .42; stage.fit({ W: r.width, H: r.height, wide, g, gap, mx, ms: gap / 310, whole }, ms); };
+const fit = (ms = 0) => { const r = size(), wide = r.width > 700, g = 300 + Math.min(100, r.width * .1), gap = whole ? 310 * Math.max(.14, Math.min(.22, r.width / 5000)) : 230, mx = wide ? .3 : .42; stage.fit({ W: r.width, H: r.height, wide, g, gap, mx, ms: gap / 310, whole, crown: Math.max(.5, Math.min(.8, r.width / 1100)) }, ms); };
 stage.v.leave = 1; stage.paint('ice'); fit(); addEventListener('resize', () => fit()); stage.place(2126); stage.wait();
 const all = [['Näher heran', false], ['Ganzer Berg', true]].map(([t, w]) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', w === whole); b.onclick = () => { whole = w; fit(700); all.forEach(o => o.setAttribute('aria-pressed', o === b)); }; box.append(b); return b; });
 }</script>

@@ -122,7 +122,7 @@ The look is called Am Seil: one rope, one slope and one colour at a time, and ev
 
 - **Phones first:** while the player answers, the mountain scrolls away, and only the question number, „Weiß nicht“, the question, the answer line and the clock are left above the keyboard. „Meinst du …?“ appears right under the answer line. The mountain comes back for the ride, and also when the player closes the keyboard. A tap on the screen opens the keyboard again.
 - **Question number:** always at the top left, on the question and on the result.
-- **Two views:** the default is close to the person and shows the part of the mountain he is on. One button switches to the whole mountain with the round so far, and back. It works during questions and after answers, and the choice stays until the end of the round. Both views are true to scale.
+- **Two views:** the default is close to the person and shows the part of the mountain he is on. One button switches to the whole mountain with the round so far, and back. It works during questions and after answers, and the choice stays until the end of the round. In both views every altitude is in its true place. On the whole mountain the person, his ride and the station are small and the summits are big, so it looks like a mountain and not like a ramp.
 - **Wide screens:** in landscape from 760px, and on phones held sideways, the text moves to the lower right and the ride to the left.
 
 The playable game covers one fixed round. It still keeps the answer list in the browser, saves nothing and shares only the picture, so R2, R3, R8 and R10 to R14 are open.

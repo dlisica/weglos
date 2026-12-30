@@ -58,15 +58,19 @@
     const g = focus ? -90 : Math.max(air + 60, H - foot - tall - air + x * SLOPE), top = focus ? (wide ? 34 : seen < 360 ? 44 : 68) : Math.max(8, g - x * SLOPE + air); // focus: the hill is just above the picture
     const key = [phase, focus, far, W, H, wide, Math.round(g), Math.round(top)].join(); if (key === laid) return; laid = key;
     panel.style.transition = ms && last === phase ? `top ${ms}ms cubic-bezier(.65,0,.35,1)` : 'none'; last = phase; panel.style.top = `${top}px`;
+    let crown = 0, lift = 0; // the whole mountain: how big the summits are, and how much higher the rope ends because of them
     let gap; /* 118: on a small phone the station needs room below the altitude */ if (phase === 'start') gap = wide ? Math.min(160 * W * .6 / 390 + 16, g - W * .58 * SLOPE - 40) : Math.min(290 * W / 390, g - W * .86 * SLOPE - 36);
     else if (phase === 'end') gap = HEIGHT * rest.size;
     else if (focus) gap = hung;
-    else if (far) gap = Math.max(wide ? 70 : 56, Math.min(HEIGHT * (wide ? Math.min(W / 2500, H / 1500) : W / 1180), g - .9 * W * SLOPE - 16, wide ? H : g - (x + 190) * SLOPE - 104));
+    else if (far) { // he, his ride and the station are small, so that the mountain is big
+      const size = wide ? Math.max(.15, Math.min(W / 6000, H / 3750, .34)) : Math.max(.135, Math.min(W / 2700, .27)); gap = HEIGHT * size;
+      crown = Math.max(wide ? .34 : .5, Math.min(wide ? Math.min(W / 1440, H / 860) : W / 560, 1.4, size + (g - gap - .9 * W * SLOPE - 20) / stage.RISE)); lift = stage.RISE * (crown - size);
+    }
     else gap = Math.min(g - place() * W * SLOPE - (wide ? H * (H < 600 ? .17 : names.length ? .215 : .235) : H < 600 ? (heights().at(-2) > 60 ? 80 : 128) : (names.length ? 118 : 138) + W * .1), HEIGHT * (wide ? H / 690 : Math.min(W / 388, 1.9)));
-    if (phase !== 'end') gap = Math.max(50, gap); hung = gap; game.classList.toggle('high', (phase === 'end' || far ? g - gap : g) - W * .92 * SLOPE < 90);
+    if (phase !== 'end' && !far) gap = Math.max(50, gap); hung = gap; game.classList.toggle('high', (phase === 'end' || far ? g - gap - lift : g) - W * .92 * SLOPE < 90);
     /* The person: in the middle of the scene. On the start screen he waits below the name */
     const s = gap / HEIGHT, at = phase === 'start' ? (wide ? .69 : .8) : place(), size = phase === 'start' ? (wide ? Math.min(1.1, H / 900, (gap - 20) / 265) : Math.min(.6 * W / 390, gap / 380)) : s;
-    stage.fit({ W, H, wide, g, gap, mx: at, ms: size, whole: far, most: !wide && g - gap - .9 * W * SLOPE < 70 ? (W - 88) / W : .9, tell: H < 600 && !far, text: [x, top] }, ms);
+    stage.fit({ W, H, wide, g, gap, mx: at, ms: size, whole: far, crown, most: !wide && g - gap - lift - .9 * W * SLOPE < 70 ? (W - 88) / W : .9, tell: H < 600 && !far, text: [x, top] }, ms);
     const v = $('view'); v.hidden = focus || (phase !== 'ask' && phase !== 'result'); v.style.left = wide ? '' : `${W - 24 - 44}px`; v.style.top = wide ? '' : '18px'; v.setAttribute('aria-label', whole ? 'Näher heran' : 'Ganzen Berg zeigen'); $('word').textContent = whole ? 'Näher heran' : 'Ganzer Berg';
     if (phase === 'end') [...$('taps').children].forEach((b, i) => { const at = spots()[i] * W; b.style.left = `${at}px`; b.style.top = `${g - gap - at * SLOPE - 6}px`; b.style.height = `${gap + 12}px`; b.style.width = `${Math.max(44, .95 * W / levels.length)}px`; });
   }
