@@ -4,4 +4,4 @@ Under it stand the seconds left and the speed bonus they are worth: 1 % each, up
 
 In the last 10 seconds (`low`) slices and seconds turn red. The cursor always is. A notice takes the place of the whole row, so nothing jumps. A wrong try shakes the line and the rope once and selects the text. Never say „Falsch“.
 
-The button with the arrow does the same as Enter on the keyboard.
+The button with the arrow does the same as Enter on the keyboard. „Weiß nicht“ (`quiet skip`) skips the question at once, for 0 m. It stands apart from the arrow, is pale until the clock starts, and ignores a tap within half a second after typing. On very small screens it moves up into the row with the seconds.

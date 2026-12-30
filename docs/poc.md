@@ -39,6 +39,7 @@ All seven questions count the same: each adds 0 to 1,125 m. That is the full cli
 - A rarer answer always beats a faster one. To keep it that way, the bonus must stay below 38%, the step from Gondel to Materialseilbahn.
 - The clock starts 3 seconds after the question appears, so there is time to read. Until then nothing can be typed or sent.
 - Once started, the clock never stops, also not during „Meinst du …?“, so nobody can use it to win time to think. The bonus is fixed when the answer is accepted. An answer accepted after time has run out gets no bonus.
+- „Weiß nicht“ skips a question at once. It counts like a question that ran out of time: no metres, and there is no way back to it.
 - Later questions are not worth more.
 - Rejected attempts and confirmed typos cost nothing.
 - The Großglockner takes at least four answered questions. In a simulation with assumed players and answer times, about 6% of rounds reach it, up from 1% without the bonus. If the first test shows more, lower the bonus to 20%.
@@ -99,6 +100,7 @@ Write the way a dry, friendly hut landlord talks: short, and never trying to be 
 | Rare answer | Materialseilbahn. +1.035 m, davon 135 m fürs Tempo. Eigentlich nur für Bier zugelassen. | Wahnsinn, du Legende! |
 | Not recognised | Steht nicht auf unserer Liste. Probier was anderes. | Falsch! |
 | Time is up | Zeit ist um. Du bleibst auf 1.350 m. | Oje, zu langsam! |
+| Skipped | Ausgelassen. Du bleibst auf 1.350 m. | Schade, aufgegeben! |
 | Already played | Für heute warst du oben. Morgen um 6 geht’s weiter. | Komm bald wieder! |
 
 ### How much content
@@ -107,14 +109,14 @@ The test needs 98 questions, plus 7 in reserve.
 
 ## Design
 
-The look is called Am Seil: one rope, one slope and one colour at a time, and everything on it is built from layers, from the trees to the buttons. Its fonts are Special Gothic and Special Gothic Expanded One, both free. One person travels through the whole round. He waits on the slope while the player types, and the answer decides which ride picks him up and how far it takes him. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md), and [docs/art](art/README.md) explains how the pictures are made. The look before 30 December 2026 is kept on the branch [design-v1](https://github.com/dlisica/weglos/tree/design-v1).
+The look is called Am Seil: one rope, one slope and one colour at a time, and everything on it is built from layers, from the trees to the buttons. Its fonts are Special Gothic and Special Gothic Expanded One, both free. One person travels through the whole round. He waits on the slope while the player types, and the answer decides which ride picks him up and how far it takes him. The rope begins at the station „Tal“ and ends on the peak of the Großglockner. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md), and [docs/art](art/README.md) explains how the pictures are made. The look before 30 December 2026 is kept on the branch [design-v1](https://github.com/dlisica/weglos/tree/design-v1).
 
 | Screen | What it shows |
 | --- | --- |
 | Start | The six letters of weglos hanging on the rope, with the person waiting below, what the game is, one example with a common and a rare answer, and the rules without percentages. The example question must never be in a round |
-| Question | The person waiting at his altitude with the next summit ahead, question, answer line, a clock of 30 slices, the speed bonus counting down and the question number, such as „Frage 3/7“ |
+| Question | The person waiting at his altitude with the next summit ahead, question, answer line, a clock of 30 slices, the speed bonus counting down and the question number, such as „Frage 3/7“, and the button „Weiß nicht“ to skip |
 | Answer | The ride picking him up and the trip to his new altitude, about 5 seconds for every ride, so more metres mean a longer road and a faster ride, metres gained, how much of them came from speed, official answer, one dry remark and the next summit |
-| Missed question | An empty bar that passes without stopping; he stays where he is |
+| Missed or skipped question | An empty bar that passes without stopping; he stays where he is |
 | Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer |
 | Sharing | A square picture with rides and altitude, without any answers |
 
@@ -159,6 +161,7 @@ A correct answer with a typo should never cost a player the question. Exact matc
 
 - **Typo limit:** none up to 3 letters, one up to 7 letters, two beyond that. Two swapped letters count as one typo.
 - **Several equally close answers:** say „Bitte genauer“ without naming them.
+- **Skipping:** „Weiß nicht“ works from the moment the clock starts and is hidden while „Meinst du …?“ is open. A tap within half a second after typing is ignored, because it is probably a slip of the thumb.
 - **Time runs out with text in the field:** check it automatically, and allow 5 seconds to confirm a near miss. The same 5 seconds apply if „Meinst du …?“ is already open.
 - **Daily review:** go through rejected inputs each evening and add what is missing. If a rejected answer should have counted, correct that player’s altitude too.
 

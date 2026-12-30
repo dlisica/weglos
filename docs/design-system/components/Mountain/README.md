@@ -2,7 +2,9 @@ Two views of the same mountain. The player switches between them with one button
 
 **Close to him** is the default. The camera follows him, and you see the part he is on: the next summit and the altitude signs every 100 m.
 
-**The whole mountain** runs from the valley on the left to the Großglockner, where the rope ends.
+**The whole mountain** runs from the station „Tal“ on the left, where the rope begins, to the peak of the Großglockner, where it ends.
+
+The rides come out of the station. A ride that goes on past the peak fades out, so nothing ever hangs beyond the rope.
 
 In both views every place is true to scale. The nine other summits are small peaks, and a red-white-red flag goes up on each one he passes. Only the next summit is named, plus the Großglockner when it is in view. An arrow means the summit is further on than the picture shows.
 

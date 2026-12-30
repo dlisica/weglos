@@ -2,7 +2,7 @@
 <!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Pylon</title><style>:root{--huge:72px;--question:21px;--name:24px;--text:17px}body{background:var(--snow)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:44px;padding:0 15px;border:0;border-radius:var(--corner);background:var(--quiet);color:var(--ink);font:600 16px var(--type);cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
 <svg id="row" width="100%" height="330" viewBox="0 0 700 330" preserveAspectRatio="xMidYMid slice" style="display:block;background:var(--sky-ice)" aria-hidden="true"></svg>
 <script>{
-let s = ''; for (const [x, n] of [[90, 100], [250, 900], [410, 1800], [570, 0]]) s += `<g transform="translate(${x / .62} ${-x / .62 / 3})">${Weglos.pylon(n)}</g>`;
-document.getElementById('row').innerHTML = `<g transform="translate(0 245) scale(.62)">${Weglos.hill(-600, 1800)}<path d="M-600 526V1200H1800V-274Z" fill="#fff"/><path d="M-600 200L1800 -600" stroke="${Weglos.ROPE}" stroke-width="5.6"/>${s}</g>`;
+let s = ''; for (const [x, n] of [[90, 100], [250, 900], [410, 1800], [570, 0]]) s += `<g transform="translate(${x / .62} ${-x / .62 / 3})">${n ? '' : Weglos.top()}${Weglos.pylon(n)}</g>`;
+document.getElementById('row').innerHTML = `<g transform="translate(0 245) scale(.62)">${Weglos.hill(-600, 1800)}<path d="M-600 526V1200H1800V-274Z" fill="#fff"/><path d="M-600 200L${570 / .62} ${-190 / .62}" stroke="${Weglos.ROPE}" stroke-width="5.6"/>${s}</g>`;
 }</script>
 </body></html>

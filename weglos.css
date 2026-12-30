@@ -136,6 +136,7 @@ section>.go,section>.row{margin-top:20px}
 .cramped .clock{height:10px;margin-top:3px}
 .cramped .under{display:flex;align-items:center;min-height:35px;padding-top:5px;font-size:14.5px}
 .cramped .notice{flex:1;font-size:14px}
+.cramped .skip::before{inset:-9px -6px -13px}
 .cramped .under .skip{--layer:2px;flex:none;height:26px;padding:0 9px;font:600 14.5px/1 var(--type)}
 .cramped .guess :is(.go,.quiet){--layer:3px;height:34px;font-size:15px}
 

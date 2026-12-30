@@ -20,8 +20,8 @@ for f in sorted(glob.glob(R+'*.png')):
     n=os.path.basename(f)[:-4]
     if not os.path.exists(R+n+'.json') or n=='snow' or n.startswith('walk'): continue
     a,b,q,_=load(n); a=white(a); al=n.endswith('-shade')
-    if al or n in('post','top') or n[:-1] in('fir','rock','peak'): a=shade(a,al)
-    if n=='top' or n[:-1] in('rock','peak'): # only the shadow that falls to the right, no loose bits
+    if al or n=='post' or n[:-1] in('fir','rock','peak'): a=shade(a,al)
+    if n[:-1] in('rock','peak'): # only the shadow that falls to the right, no loose bits
         dk=(a[...,:3].max(-1)<.30)&(a[...,3]<.64); xx=np.arange(a.shape[1])/q+b[0]; mid=np.average(np.broadcast_to(xx,a.shape[:2]),weights=(a[...,3]>.9)); a[...,3][dk&(xx[None]<mid)]=0;
         if n[:-1]!='rock': m=a[...,:3].max(-1); e=(m<.66)&(a[...,3]>=.64); a[...,3][e&(xx[None]<mid)]=0; a[...,:3][e&(xx[None]>=mid)]=[.80,.82,.85]
         lb,_=label(a[...,3]>.02); big=np.argmax(np.bincount(lb.ravel())[1:])+1; a[...,3][lb!=big]=0
@@ -29,8 +29,14 @@ for f in sorted(glob.glob(R+'*.png')):
         H_,W_=a.shape[:2]; e=int(34*q); yy=np.arange(H_)[:,None]; xx=np.arange(W_)[None]
         for edge,d in((a[:,2,3],xx),(a[:,-3,3],W_-1-xx),(a[2,:,3],yy),(a[-3,:,3],H_-1-yy)):
             if edge.max()>.05: print(n,'fades'); t=np.clip(d/e,0,1); a[...,3]*=t*t*(3-2*t)
+    if n=='top': # its foot runs out into the white of the hill: to the left the layers of the slope show through, under the peak they end behind it
+        yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]/q; xx=xx+b[0]; yy=yy+b[2]; st=lambda v:(lambda t:t*t*(3-2*t))(np.clip(v,0,1)); d=yy-(310-np.minimum(xx,0)/3); a[...,:3]+=(1-a[...,:3])*st((d+30)/80)[...,None]; near=st((xx+240)/150); a[...,3]*=(1-st((d+12)/50))*(1-near)+(1-st((d-90)/40))*near; a[...,3]*=np.clip((386-xx)/50,0,1)
+    if n=='base': yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]/q; a[...,3]*=np.clip((12-(yy+b[2]-310+(xx+b[0])/3))/1.2+.5,0,1) # it stands in the snow
+    if n in('base','mast'): lb,_=label(a[...,3]>.02); a[...,3][lb!=np.argmax(np.bincount(lb.ravel())[1:])+1]=0
+    if n in('base-shade','post'): # no shadow in the sky behind the edge of the hill
+        yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]/q; xx=xx+b[0]; cut=np.clip((yy+b[2]-310+xx/3+44)/12,0,1); a[...,3]*=np.where((n=='post')&((xx<8)|(a[...,3]>.7)),1,cut)
     if n=='post': x=np.arange(a.shape[1])/q+b[0]; a[...,3]*=np.where(np.arange(a.shape[0])[:,None]>0,1,1)*np.clip((200-x)/110,0,1)[None]
-    save(n,a,b,q,tip=n[:-1]=='peak' or n=='top')
+    save(n,a,b,q,tip=n[:-1]=='peak')
 W=[load(f'walk{i:02d}') for i in range(12) if os.path.exists(R+f'walk{i:02d}.json')]
 if len(W)==12:
     st=np.max([w[0][...,3] for w in W],0); ys,xs=np.where(st>.02); y0,y1,x0,x1=ys.min()-1,ys.max()+2,xs.min()-1,xs.max()+2; b,q=W[0][1],W[0][2]

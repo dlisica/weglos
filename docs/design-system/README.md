@@ -6,7 +6,7 @@ weglos is a daily quiz in which rarer correct answers take you higher up the mou
 
 The whole screen is one rope, one slope and one colour, and everything on it is built from layers. One person travels through all of it, and your answer decides which ride picks him up.
 
-- **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it.
+- **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it. In a round it begins at the station „Tal“ and ends on the peak of the Großglockner, and the same red and black wheel turns it around at both ends.
 - **One slope.** The snow is where the text stands. There are no cards and no boxes.
 - **One colour.** The sky is a flat field, and each ride brings its own.
 - **Layers.** Trees, rocks, snow and letters are stacks of thin sheets. The same idea returns in the interface: a button is a slab on two coloured sheets, and the clock is 30 slices.
@@ -24,7 +24,7 @@ The five rarity levels are five ways up. The rarer the answer, the better the ri
 | 3 | Sessellift | 450 m | `rose` | Bügel zu. |
 | 4 | Gondel | 650 m | `blue` | Sitzheizung gibt es keine. |
 | 5 | Materialseilbahn | 900 m | `coral` | Eigentlich nur für Bier zugelassen. |
-| – | Zeit ist um | 0 m | `fog` | Der Lift ist ohne dich gefahren. |
+| – | Zeit ist um, or skipped | 0 m | `fog` | Der Lift ist ohne dich gefahren. |
 
 ### Speed bonus
 
@@ -74,12 +74,13 @@ The text decides how much snow it needs, and the rope takes the rest. On phones 
 
 | What | How long | How it moves |
 | --- | --- | --- |
-| Pick-up | 1 s | The empty ride comes up the rope and brakes, he jumps on. On foot he simply starts walking |
+| New round | 1.7 s | He walks past the station „Tal“, and the loose end of the rope is drawn in |
+| Pick-up | 1 s | The empty ride comes up the rope and brakes, he jumps on. The first one of a round comes out of the station. On foot he simply starts walking |
 | Trip | 4.5 s, on foot 5 s | Trees, or rocks above 1,900 m, pass by. The road is as long as the metres won, and every trip takes the same time. So walking is slow and the Materialseilbahn is nine times as fast. The altitude counts along, and a flag goes up on every summit he passes |
 | Sky | 0.8 s | The new colour is pulled in along with the ride |
 | View button | 0.7 s | The view pulls back to the whole mountain, or closes in on him |
 | Next question | 1.1 s | He gets off, and the empty ride leaves uphill |
-| Missed question | 2.4 s | An empty bar passes. He jumps for it and misses. Then the sign turns to the next number |
+| Missed or skipped question | 2.4 s | An empty bar passes. He jumps for it and misses |
 | Typing | Short | He nods with every key, and the rope trembles |
 | Wrong try | 0.34 s | He shakes his head, and the answer line shakes |
 | Reading time | 3 s | The empty clock fills up slice by slice and the send button is pale. Then one slice goes out every second |
@@ -105,7 +106,9 @@ Write like a dry, friendly hut landlord: short, and never trying to be funny. Th
 | Not on the list | Steht nicht auf unserer Liste. Probier was anderes. |
 | Several matches | Bitte genauer. |
 | Typo | Meinst du Wörthersee? |
+| Skip button | Weiß nicht |
 | Time is up | Zeit ist um. Du bleibst auf 1.350 m. |
+| Skipped | Ausgelassen. Du bleibst auf 1.350 m. |
 | Summit passed | Schöckl geschafft. Ötscher: noch 193 m |
 | Result | Endstation Schneeberg. Bis zum Grimming fehlen 101 m. |
 | Nearly there | Ein Schlepplift mehr, und du wärst oben gewesen. |

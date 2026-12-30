@@ -39,6 +39,9 @@ export function ride(level: Level, on?: boolean): string;
 export function person(phase?: number): string;
 /** n: the altitude on its sign, or 0 for the flag at the end of the rope. */
 export function pylon(n: number): string;
+/** The two ends of the rope, drawn from the point where it is held: the station „Tal“ and the Großglockner. */
+export function base(): string;
+export function top(): string;
 /** A still picture: hill, rope and ride from x0 to x1. more: other figures, drawn behind the ride. */
 export function scene(level: Level, x0: number, x1: number, more?: string, on?: boolean): string;
 export function hill(x0: number, x1: number): string;

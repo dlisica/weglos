@@ -50,7 +50,37 @@ def hp(w,h,s,wh,frm=None):
     def f(): CFG.clear(); CFG.update({'from':frm} if frm else {}); CFG['_']=1; heap(0,0,0,w,h,s,wh)
     return f
 add('rock0',(-130,190,190,370),hp(1.15,.62,5.3,.4),2.2,1); add('rock1',(-130,190,190,370),hp(.85,.45,7.3,.4),2.2,1)
-add('peak0',(-120,190,180,370),hp(1.5,.62,4.3,1),2.2,1); add('peak1',(-120,190,180,370),hp(1.2,.6,6.3,1),2.2,1); add('top',(-210,330,60,400),hp(2.6,1.1,4.3,1,26),2.0,1)
+add('peak0',(-120,190,180,370),hp(1.5,.62,4.3,1),2.2,1); add('peak1',(-120,190,180,370),hp(1.2,.6,6.3,1),2.2,1)
+# Both ends of the rope. The same wheel turns it around in the valley and on the Grossglockner.
+def wheel(x,y,z): # three discs, like everything here a stack of layers
+    for r,h,dz,c in((.44,.05,.06,'dark'),(.36,.07,0,'cabin'),(.44,.05,-.06,'dark')): cyl((x,y,z+dz),r,h,M(c),None,bev=.012)
+    cyl((x,y,z),.07,.3,M('dark'),None)
+TIP=R-150/U/cp # the summit is 150 units below the rope
+def glockner(front=True):
+    px=[-3.6,-2.9,-2.2,-1.75,-1.35,-1.08,-.88,-.70,-.46,-.24,0,.24,.52,.9,1.4,2.0,2.7,3.5]; pz=[-1.3,-1.02,-.66,-.30,.18,.62,1.02,.80,.86,1.16,TIP+.03,1.10,.74,.50,.22,.0,-.2,-.42] # the ridge from left to right: Kleinglockner, the gap, Grossglockner
+    g=.02; xs=np.arange(-3.8,3.8,g); ys=np.arange(-2.6,2.2,g); X,Y=np.meshgrid(xs,ys); r=np.random.default_rng(5); n=GF(r.normal(size=X.shape),9)*9*2+GF(r.normal(size=X.shape),22)*22*2.2
+    from scipy.interpolate import PchipInterpolator as PI
+    d=np.abs(Y+.10*np.sin(2.3*X)); H=PI(px,pz)(X)-1.30*d**.92-.12*d**2+n*.030*np.clip(np.hypot(X,Y)*2.4-.25,0,1); t=.17*K
+    for i in range(math.floor(-1.6/t),math.ceil(TIP/t)):
+        for c in find_contours(np.pad(H,1,constant_values=-99),(i+.5)*t):
+            p=[((x-1)*g+xs[0],(y-1)*g+ys[0]) for y,x in c[:-1]][::2]
+            if len(p)>7: slab([p],i*t,t*1.02,mat(SNOW,.85,.1),.007)
+def mast(): m=M('dark'); box(0,0,(R+TIP)/2-.1,.12,.12,R-TIP+.1,m,None,.02); wheel(0,0,R)
+def top(on='top'): # the mountain with the shadow of the mast, or the mast as far as it stands out of the snow
+    glockner(); a=set(bpy.context.scene.objects); mast(); b=set(bpy.context.scene.objects)-a
+    if on=='top': [setattr(o,'visible_camera',False) for o in b]
+    else: [setattr(o,'is_holdout',True) for o in a if o.type=='CURVE']
+add('top',(-400,390,120,470),top,2.0); add('mast',(-70,70,-40,190),lambda:top('mast'),2.6)
+def base(): # the valley station: the rides come out of its right side
+    m=M('dark'); w=mat('#ffffff',.6,.2); n=10; z0,z1=-1.0,2.3; t=(z1-z0)/n
+    for i in range(n): box(-.78,.1,z0+(i+.5)*t,1.0+(.05 if i%2 else 0),1.0,t*.985,w,None,.02) # walls, in layers too
+    for x in(-1.16,-.40):
+        for y in(-.28,.48): box(x,y,2.8,.1,.1,1.2,m,None,.02)
+    box(-.48,.1,3.41,2.04,1.0,.08,m,None,.02)
+    for j,c in enumerate((BLUE,ROSE,PALE,OCHRE,RED)): box(-.48,.1,3.49+j*.08,2.04,1.0,.078,mat(c,.6,.2),None,.012)
+    box(-.48,.1,3.90,1.96,.94,.1,mat(SNOW,.85,.1),None,.045); wheel(0,.1,R)
+    box(-.78,-.43,1.52,.80,.06,.46,m,None,.03) # the game writes on it
+B0=(-200,120,-150,420); add('base',B0,base,2.4); add('base-shade',(-200,330,120,440),base,1,2)
 if __name__=='__main__':
     dq=float(os.environ.get('Q','1'))
     for n in sys.argv[1:]:
