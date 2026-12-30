@@ -1,6 +1,6 @@
 # weglos: POC plan and spec
 
-Status: 28 December 2026
+Status: 30 December 2026
 
 ## What the POC must prove
 
@@ -96,12 +96,29 @@ Write the way a dry, friendly hut landlord talks: short, and never trying to be 
 | Moment | Write | Avoid |
 | --- | --- | --- |
 | Start | Je seltener deine Antwort, desto höher kommst du. Sieben Fragen bis zum Großglockner. Wer schneller ist, kommt noch höher. | Servus, Gipfelstürmer! |
-| Common answer | Zu Fuß. +118 m, davon 18 m fürs Tempo. Da geht heute halb Österreich. | Leider langweilig! |
-| Rare answer | Materialseilbahn. +1.035 m, davon 135 m fürs Tempo. Eigentlich nur für Bier zugelassen. | Wahnsinn, du Legende! |
-| Not recognised | Steht nicht auf unserer Liste. Probier was anderes. | Falsch! |
-| Time is up | Zeit ist um. Du bleibst auf 1.350 m. | Oje, zu langsam! |
-| Skipped | Ausgelassen. Du bleibst auf 1.350 m. | Schade, aufgegeben! |
+| Common answer | Zu Fuß. +118 m, davon 18 m fürs Tempo. Gitti wollte eh gehen. | Leider langweilig! |
+| Rare answer | Materialseilbahn. +1.035 m, davon 135 m fürs Tempo. Ferdl passt auf das Bier auf. Zwei fehlen schon. | Wahnsinn, du Legende! |
+| Not recognised | Steht nicht auf unserer Liste. Gitti schaut dich über die Brille an. | Falsch! |
+| Time is up | Zeit ist um. Der Lift ist ohne Ferdl gefahren. Ihr bleibt auf 1.350 m. | Oje, zu langsam! |
+| Skipped | Ausgelassen. Der Lift ist ohne Ferdl gefahren. Ihr bleibt auf 1.350 m. | Schade, aufgegeben! |
 | Already played | Für heute warst du oben. Morgen um 6 geht’s weiter. | Komm bald wieder! |
+
+### Ferdl and Gitti
+
+The player answers, but somebody else has to ride. Before the first round the player chooses who: Ferdl, who would rather ride and always has a snack with him, or Gitti, who would rather walk. The narrator talks about them in one dry sentence at a time. They never speak themselves.
+
+| Moment | Ferdl | Gitti |
+| --- | --- | --- |
+| Zu Fuß | Ferdl fragt, wo da der Lift ist. | Gitti wollte eh gehen. |
+| Sessellift | Ferdl hat ein Sitzkissen mit. Eines. | Gitti findet ihn zu langsam. |
+| Wrong try | Ferdl hätte das auch gesagt. | Gitti schaut dich über die Brille an. |
+| New summit | Ferdl hat schon bestellt. | Gitti sieht den nächsten. |
+| End of the round | Ferdl findet, das reicht für heute. | Gitti wäre noch weitergegangen. |
+
+- **Remarks:** each of them has 25 lines for rides, misses, wrong tries and summits, plus a few for the end. All are in [riders.js](../riders.js), and all are drafts until an Austrian has checked them.
+- **Per Du from 1,000 m:** on Austrian mountains people [say du from about 1,000 m](https://www.tirol.at/magazin/anrede). Below that the two are „Herr Ingenieur“ and „Frau Magister“, above it Ferdl and Gitti.
+- **The other one** turns up now and then, waves from the slope, and is mentioned at the end.
+- **The rucksack:** players who come back see what is in the rucksack today, one thing for each day of the week. It follows the calendar and counts nothing, so it is not a streak. It is still a small reason to come back, so keep it in mind when reading the return rate.
 
 ### How much content
 
@@ -109,23 +126,25 @@ The test needs 98 questions, plus 7 in reserve.
 
 ## Design
 
-The look is called Am Seil: one rope, one slope and one colour at a time, and everything on it is built from layers, from the trees to the buttons. Its fonts are Special Gothic and Special Gothic Expanded One, both free. One person travels through the whole round. He waits on the slope while the player types, and the answer decides which ride picks him up and how far it takes him. The rope begins at a wooden valley station, „Tal“, and ends on the peak of the Großglockner. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md), and [docs/art](art/README.md) explains how the pictures are made. The look before 30 December 2026 is kept on the branch [design-v1](https://github.com/dlisica/weglos/tree/design-v1).
+The look is called Am Seil: one rope, one slope and one colour at a time, and everything on it is built from layers, from the trees to the buttons. Its fonts are Special Gothic and Special Gothic Expanded One, both free. The player chooses one of two riders, Ferdl or Gitti, who travels through the whole round. The rider waits on the slope while the player types, and the answer decides which ride picks them up and how far it takes them. The rope begins at a wooden valley station, „Tal“, and ends on the peak of the Großglockner. Try it in the [playable game](https://dlisica.github.io/weglos/); every colour, component and animation is in [DesignSystems](design-system/README.md), and [docs/art](art/README.md) explains how the pictures are made. The look before 30 December 2026 is kept on the branch [design-v1](https://github.com/dlisica/weglos/tree/design-v1), and the version with a single rider on [design-v2](https://github.com/dlisica/weglos/tree/design-v2).
 
 | Screen | What it shows |
 | --- | --- |
-| Start | The six letters of weglos hanging on the rope, with the person waiting below, what the game is, one example with a common and a rare answer, and the rules without percentages. The example question must never be in a round |
-| Question | The person waiting at his altitude with the next summit ahead, question, answer line, a clock of 30 slices, the speed bonus counting down, the question number at the top left, such as „Frage 3/7“, and the button „Weiß nicht“ to skip |
-| Answer | The ride picking him up and the trip to his new altitude, about 5 seconds for every ride, so more metres mean a longer road and a faster ride, metres gained, how much of them came from speed, official answer, one dry remark and the next summit |
-| Missed or skipped question | An empty bar that passes without stopping; he stays where he is |
-| Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer |
-| Sharing | A square picture with rides and altitude, without any answers |
+| Start | The six letters of weglos hanging on the rope, with the rider waiting below, what the game is, one example with a common and a rare answer, and the rules without percentages. The example question must never be in a round |
+| Choice | „Wer fährt heute?“ Both stand on the slope and face the player. The one who is tapped comes forward and gets ready, then the button „Mit Ferdl fahren“ or „Mit Gitti fahren“ appears. Asked once; the choice is kept on the device |
+| Coming back | The chosen rider waves, with today’s thing from the rucksack. One button starts, a quiet one switches to the other rider |
+| Question | The rider waiting at their altitude with the next summit ahead, question, answer line, a clock of 30 slices, the speed bonus counting down, the question number at the top left, such as „Frage 3/7“, and the button „Weiß nicht“ to skip |
+| Answer | The ride picking up the rider and the trip to the new altitude, about 5 seconds for every ride, so more metres mean a longer road and a faster ride, metres gained, how much of them came from speed, official answer, one dry remark about the rider and the next summit |
+| Missed or skipped question | An empty bar that passes without stopping. The rider stays there and turns to the player |
+| Result | Last summit, altitude and all seven rides on one rope; tapping a ride shows its answer. The rider stands beside the buttons, and one line says where the other one is |
+| Sharing | An upright picture of the rider on the best ride of the round, with „Gitti und ich“ and the altitude, without any answers |
 
-- **Phones first:** while the player answers, the mountain scrolls away, and only the question number, „Weiß nicht“, the question, the answer line and the clock are left above the keyboard. „Meinst du …?“ appears right under the answer line. The mountain comes back for the ride, and also when the player closes the keyboard. A tap on the screen opens the keyboard again.
+- **Phones first:** while the player answers, the mountain scrolls away, and only the question number, „Weiß nicht“, the question, the answer line and the clock are left above the keyboard. „Meinst du …?“ appears right under the answer line. The mountain comes back for the ride, and also when the player closes the keyboard. A tap on the screen opens the keyboard again. After a wrong try the rider looks up from behind the keyboard, if there is room, and is gone with the next letter.
 - **Question number:** always at the top left, on the question and on the result.
-- **Two views:** the default is close to the person and shows the part of the mountain he is on. One button switches to the whole mountain with the round so far, and back. It works during questions and after answers, and the choice stays until the end of the round. In both views every altitude is in its true place. On the whole mountain the person, his ride and the station are small and the summits are big, so it looks like a mountain and not like a ramp.
+- **Two views:** the default is close to the rider and shows the part of the mountain they are on. One button switches to the whole mountain with the round so far, and back. It works during questions and after answers, and the choice stays until the end of the round. In both views every altitude is in its true place. On the whole mountain the rider, the ride and the station are small and the summits are big, so it looks like a mountain and not like a ramp.
 - **Wide screens:** in landscape from 760px, and on phones held sideways, the text moves to the lower right and the ride to the left.
 
-The playable game covers one fixed round. It still keeps the answer list in the browser, saves nothing and shares only the picture, so R2, R3, R8 and R10 to R14 are open.
+The playable game covers one fixed round. It still keeps the answer list in the browser, saves only who rides, on the player’s own device, and shares only the picture, so R2, R3, R8 and R10 to R14 are open.
 
 ## Requirements
 
@@ -133,7 +152,7 @@ The POC is a mobile website with 14 requirements. If time runs short, drop R8 an
 
 | ID | Requirement | Done when |
 | --- | --- | --- |
-| R1 | Players join through a group link, without an account | A new player reaches question 1 in two taps |
+| R1 | Players join through a group link, without an account | A new player reaches question 1 in three taps, with the choice of the rider. Everybody else needs one |
 | R2 | One round a day, the same for everyone | It changes at 6:00 Vienna time, and nobody can play it twice on one device |
 | R3 | 30 seconds per question after 3 seconds to read, timed by the server | Changing the phone’s clock has no effect on the time or the speed bonus |
 | R4 | Free text answers, with retries until time is up | The first accepted answer counts and ends the question |
@@ -230,7 +249,7 @@ Metres are a setting for each level, and the date and slot belong to the round, 
 
 ### Privacy
 
-Store no email addresses, no real names and no IP addresses in the database. Delete the typed answers and player IDs 90 days after the test. Have the privacy notice and Impressum checked before a public launch.
+The choice of Ferdl or Gitti stays in the browser’s own storage and is never sent. Store no email addresses, no real names and no IP addresses in the database. Delete the typed answers and player IDs 90 days after the test. Have the privacy notice and Impressum checked before a public launch.
 
 ## The 100-person test
 

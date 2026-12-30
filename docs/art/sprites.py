@@ -1,5 +1,5 @@
 # Every figure of the game as its own picture with a transparent background. 1 unit = 1/107.5 m; the origin is the point where a ride holds the rope, 310 units above the snow.
-from hill import *; import hill; _f=hill._f
+from hill import *; import hill; from people import *; _f=hill._f
 U=107.5; R=3.0; OUT=os.environ.get('RAW','raw/'); HEIGHT=R*cp*U # 310
 def setup(x0,x1,y0,y1,q,spp,shadow=0): # box in units, y down from the origin; q: pixels per unit; shadow 1: with its shadow, 2: the shadow alone
     w,h=round((x1-x0)*q),round((y1-y0)*q); s=reset(w,h,spp,'#ffffff',.5); s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'; bpy.context.scene.render.threads_mode='FIXED'; bpy.context.scene.render.threads=1
@@ -86,9 +86,22 @@ def base(): # the valley station: a wooden house under a roof that climbs like t
     box(xm,yf-.03,1.22,.66,.05,.44,mat('#ffffff',.6,.2),None,.02); [box(xm+d,yf-.055,1.22,.255,.05,.34,mat(OCHRE,.5,.3),None,.01) for d in(-.145,.145)] # window with the light on
     box(xm,yf-.03,2.02,.62,.06,.42,m,None,.03) # the game writes on it
 B0=(-230,120,-150,420); add('base',B0,base,2.4); add('base-shade',(-230,330,120,440),base,1,2)
+# Gitti walks and rides like him, with the same rides and the same shadows, so only the pictures with her on board are new
+def her(fn): return lambda:(be('g'),GLASS.__setitem__(0,'on'),fn())
+add('g-still',F,her(lambda:man())); [add(f'g-walk{i:02d}',F,her((lambda i:lambda:man(i/12))(i))) for i in range(12)]
+for l,n in {2:'tbar',3:'chair',4:'gondola',5:'goods'}.items(): add('g-'+n,B[l],her((lambda l:lambda:carry(l,True))(l)))
+# Both from the front: f- is Ferdl, g- is Gitti
+def front(w,arms,eyes=1,glass='up',hat=0,more=None):
+    def f(): be(w); EYES[0]=eyes; GLASS[0]=glass; HAT[0]=hat; e=empty((0,0,0),-96 if arms==('rest','hip') else -84,1); stand(e,arms); more and more(e)
+    return f
+def watch(e): tube([(.150,-.225,1.235),(.172,-.195,1.25)],.066,mat(RED,.5,.3),e); cyl((.225,-.205,1.262),.045,.02,mat('#ffffff',.4,.3),e,'x')
+FRONT_={'f-front':front('f','strap'),'f-pick':front('f','strap',0,hat=1),'f-wait':front('f','hold',more=lambda e:semmel(.31,0,1.27,e)),'f-wrong':front('f','shrug'),'f-top':front('f',('rest','up'),0,hat=1,more=lambda e:beer(.03,.31,2.0,e)),'f-wave':front('f',('rest','wave')),
+ 'g-front':front('g',('rest','hip')),'g-pick':front('g',('rest','hip'),0,'on'),'g-wait':front('g',('watch','rest'),more=watch),'g-wrong':front('g','fold',1,'low'),'g-top':front('g',('rest','up'),0,'on'),'g-wave':front('g',('rest','wave'))}
+for n,fn in FRONT_.items(): add(n,(-78,78,66,338),fn,4,spp=40)
+for n,fn in dict(thermos=thermos,gurkerl=gurkerl,ersatz=ersatz,semmel=lambda e:semmel(0,0,.2,e,1.9),bier=lambda e:beer(0,0,.2,e,2.0),krapfen=krapfen,zeitung=zeitung).items(): add('bag-'+n,(-40,40,220,305),(lambda fn:lambda:fn(empty((0,0,.2),-75,1)))(fn),3)
 if __name__=='__main__':
     dq=float(os.environ.get('Q','1'))
     for n in sys.argv[1:]:
-        _f[0]=None
+        _f[0]=None; be('f'); EYES[0]=HAT[0]=0; GLASS[0]='up'
         if n=='snow': tile(2.4*dq,spp=int(40*max(dq,.3))); continue
         b,fn,q,sh,spp=A[n]; setup(*b,q*dq,int(spp*max(dq,.25)),sh); fn(); finish(n,dict(box=b,q=q*dq),sh)

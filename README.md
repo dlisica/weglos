@@ -20,8 +20,9 @@ You can also open `index.html` directly, but then browsers refuse to make the pi
 | --- | --- |
 | `index.html`, `weglos.css` | Page, layout and text styles |
 | `questions.js` | The seven questions of day 1 with their accepted answers |
-| `rides.js` | Rides, metres, summits and remarks, and where each picture sits |
-| `art/` | Every figure as its own picture: the person, rides, letters, posts, trees and the hill |
+| `rides.js` | Rides, metres and summits, and where each picture sits |
+| `riders.js` | Ferdl and Gitti: names, remarks and what is in the rucksack |
+| `art/` | Every figure as its own picture: Ferdl and Gitti (`g-`), rides, letters, posts, trees and the hill |
 | `scene.js` | Rope, slope and everything that moves |
 | `game.js` | Rounds, clock, answer checking, speed bonus and result |
 | [`docs/poc.md`](docs/poc.md) | Plan, rules, requirements and test plan |
@@ -36,4 +37,4 @@ The answer list is part of the page, so players can look it up in the source. A 
 
 GitHub Pages serves the root of the `main` branch. Every push updates the site.
 
-The look from before the redesign of 30 December 2026 is kept on the branch [`design-v1`](https://github.com/dlisica/weglos/tree/design-v1).
+The look from before the redesign of 30 December 2026 is kept on the branch [`design-v1`](https://github.com/dlisica/weglos/tree/design-v1). The version with a single rider, from just before Ferdl and Gitti, is on [`design-v2`](https://github.com/dlisica/weglos/tree/design-v2).

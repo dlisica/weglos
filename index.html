@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&family=Special+Gothic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="weglos.css?v=13">
+<link rel="stylesheet" href="weglos.css?v=14">
 </head>
 <body>
 <main id="game" data-phase="start" data-sky="red">
@@ -25,9 +25,12 @@
     <span id="word"></span>
   </button>
   <div id="taps" class="taps" hidden></div>
+  <div id="pair" class="pair" aria-hidden="true" hidden></div>
+  <div id="friend" class="friend" aria-hidden="true" hidden></div>
   <div id="panel">
     <section id="start">
       <h1 class="unseen">weglos</h1>
+      <div class="new">
       <p class="what">Das Österreich-Quiz</p>
       <p class="lead">Je seltener deine Antwort, desto höher kommst du.</p>
       <div class="sample">
@@ -36,7 +39,19 @@
         <figure><svg data-ride="5" viewBox="0 0 164 112" preserveAspectRatio="xMinYMid" aria-hidden="true"></svg><figcaption>Besoffener Kapuziner <b>+900&nbsp;m</b></figcaption></figure>
       </div>
       <p class="line">Sieben Fragen bis zum Großglockner.<br>Wer schneller ist, kommt noch höher.</p>
-      <button class="go" id="go">Einsteigen</button>
+      </div>
+      <div class="back" hidden>
+      <p class="lead" id="waits"></p>
+      <p class="line">Sieben Fragen bis zum Großglockner.</p>
+      <div class="bag"><img id="thing" alt=""><p><b id="whose"></b><span id="inside"></span></p></div>
+      </div>
+      <div class="row"><button class="go" id="go">Einsteigen</button><button class="quiet" id="swap" hidden></button></div>
+    </section>
+    <section id="choose" hidden>
+      <h2 class="unseen">Wer fährt heute?</h2>
+      <div class="two"><button class="who" type="button" data-who="f" aria-pressed="false"></button><button class="who" type="button" data-who="g" aria-pressed="false"></button></div>
+      <p class="line" id="hint" aria-live="polite"></p>
+      <button class="go win" id="ride"></button>
     </section>
     <section id="ask" hidden>
       <h2 id="text"></h2>
@@ -68,9 +83,10 @@
   <p class="line" id="how"></p>
   <div class="row"><button class="go win" id="send-card">Teilen</button><button class="quiet" id="close">Schließen</button></div>
 </dialog>
-<script src="questions.js?v=13"></script>
-<script src="rides.js?v=13"></script>
-<script src="scene.js?v=13"></script>
-<script src="game.js?v=13"></script>
+<script src="questions.js?v=14"></script>
+<script src="rides.js?v=14"></script>
+<script src="riders.js?v=14"></script>
+<script src="scene.js?v=14"></script>
+<script src="game.js?v=14"></script>
 </body>
 </html>

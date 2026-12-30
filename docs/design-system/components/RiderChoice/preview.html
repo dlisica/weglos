@@ -1,0 +1,10 @@
+<!-- @dsCard group="Brand" height=640 subtitle="Wer fährt heute?" -->
+<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>RiderChoice</title><style>:root{--huge:72px;--question:21px;--name:24px;--text:17px}body{background:var(--snow)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.who strong{font-family:var(--loud);font-weight:400}</style></head><body>
+<div id="box" data-pick="" style="position:relative;height:640px;max-width:390px;overflow:hidden;background:var(--sky-ice,#bbcdcf)"><svg id="hill" width="100%" height="640" style="position:absolute;inset:0" aria-hidden="true"></svg><div class="pair" aria-hidden="true"></div><div class="two" style="position:absolute;left:24px;right:24px;width:auto;top:524px"></div></div>
+<script>{
+const box = document.getElementById('box'), k = 1.4, g = 502; document.getElementById('hill').innerHTML = `<g transform="translate(0 ${g - 310})">${Weglos.hill(0, 400)}<path d="M0 326L400 192.700V700H0Z" fill="#fff"/></g>`;
+const take = who => { box.dataset.pick = who; for (const b of box.querySelectorAll('.who')) b.setAttribute('aria-pressed', b.dataset.who === who); };
+[['f', 97], ['g', 287]].forEach(([who, x]) => { const o = Weglos.RIDERS[who]; box.querySelector('.pair').insertAdjacentHTML('beforeend', `<div class="one" data-who="${who}" style="left:${x}px;top:${g - x / 3 + 6}px;--k:${k}"><svg><g>${Weglos.shade('man')}<g class="front">${Weglos.facing(who, 'front')}</g><g class="ready">${Weglos.facing(who, 'pick')}</g></g></svg></div>`); box.querySelector('.two').insertAdjacentHTML('beforeend', `<button class="who" type="button" data-who="${who}" aria-pressed="false"><strong>${o.name}</strong><span>${o.trait}</span></button>`); });
+for (const e of box.querySelectorAll('[data-who]')) e.onclick = () => take(e.dataset.who);
+}</script>
+</body></html>

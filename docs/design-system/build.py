@@ -1,12 +1,12 @@
 """Copies the game's code into the design system: components/bundle.js and components/bundle.css.
-Run it after every change to weglos.css, rides.js, scene.js or art/. The pictures travel inside bundle.js, so every preview works on its own."""
+Run it after every change to weglos.css, rides.js, riders.js, scene.js or art/. The pictures travel inside bundle.js, so every preview works on its own."""
 import base64, glob, json, os, re
 here = os.path.dirname(os.path.abspath(__file__)); game = os.path.join(here, '..', '..'); out = os.path.join(here, 'components')
 read = lambda name: open(os.path.join(game, name), encoding='utf-8').read()
-names = ['Wordmark', 'Person', 'Stage', 'Mountain', 'Ride', 'Pylon', 'Button', 'ViewSwitch', 'AnswerLine', 'QuestionNumber', 'Suggestion', 'Verdict', 'SkyLabel', 'RoundRope', 'ShareCard', 'Example']
+names = ['Wordmark', 'Person', 'Stage', 'Mountain', 'Ride', 'Pylon', 'Button', 'ViewSwitch', 'AnswerLine', 'QuestionNumber', 'Suggestion', 'Verdict', 'SkyLabel', 'RoundRope', 'ShareCard', 'Example', 'RiderChoice', 'Rucksack']
 art = {os.path.basename(f)[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(os.path.join(game, 'art', '*.webp')))}
 head = '/* @ds-bundle: ' + json.dumps({'format': 4, 'namespace': 'Weglos', 'components': [{'name': n} for n in names]}) + ' */\n'
-open(os.path.join(out, 'bundle.js'), 'w', encoding='utf-8').write(head + 'window.WEGLOS_ART = ' + json.dumps(art) + ';\n' + read('rides.js') + read('scene.js'))
+open(os.path.join(out, 'bundle.js'), 'w', encoding='utf-8').write(head + 'window.WEGLOS_ART = ' + json.dumps(art) + ';\n' + read('rides.js') + read('riders.js') + read('scene.js'))
 
 css = read('weglos.css'); cut = lambda a, b: css[css.index(a):css.index(b)]
 root = re.search(r':root\{(.*?)\n\}\n', css, re.S)[1]

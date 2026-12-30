@@ -18,8 +18,8 @@ def save(n,a,box,q,qual=88,crop=True,tip=False):
     if tip: r=int(np.where((a[...,3]>.9).any(1))[0][0]); c=np.where(a[r+4,:,3]>.9)[0]; print(n,'tip',round(T[n][0]+c.mean()/q,1),round(T[n][1]+r/q,1))
 for f in sorted(glob.glob(R+'*.png')):
     n=os.path.basename(f)[:-4]
-    if not os.path.exists(R+n+'.json') or n=='snow' or n.startswith('walk'): continue
-    a,b,q,_=load(n); a=white(a); al=n.endswith('-shade')
+    if not os.path.exists(R+n+'.json') or n=='snow' or 'walk' in n: continue
+    a,b,q,_=load(n); a=a if n[:2] in('f-','g-') or n[:4]=='bag-' else white(a); al=n.endswith('-shade')
     if al or n=='post' or n[:-1] in('fir','rock','peak'): a=shade(a,al)
     if n[:-1] in('rock','peak'): # only the shadow that falls to the right, no loose bits
         dk=(a[...,:3].max(-1)<.30)&(a[...,3]<.64); xx=np.arange(a.shape[1])/q+b[0]; mid=np.average(np.broadcast_to(xx,a.shape[:2]),weights=(a[...,3]>.9)); a[...,3][dk&(xx[None]<mid)]=0;
@@ -37,15 +37,20 @@ for f in sorted(glob.glob(R+'*.png')):
         yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]/q; xx=xx+b[0]; cut=np.clip((yy+b[2]-310+xx/3+44)/12,0,1); a[...,3]*=np.where((n=='post')&((xx<8)|(a[...,3]>.7)),1,cut)
     if n=='post': x=np.arange(a.shape[1])/q+b[0]; a[...,3]*=np.where(np.arange(a.shape[0])[:,None]>0,1,1)*np.clip((200-x)/110,0,1)[None]
     save(n,a,b,q,tip=n[:-1]=='peak')
-W=[load(f'walk{i:02d}') for i in range(12) if os.path.exists(R+f'walk{i:02d}.json')]
-if len(W)==12:
+for w_ in('walk','g-walk'): # twelve steps side by side. Gitti's cream jacket stays cream
+    W=[load(f'{w_}{i:02d}') for i in range(12) if os.path.exists(R+f'{w_}{i:02d}.json')]
+    if len(W)<12: continue
     st=np.max([w[0][...,3] for w in W],0); ys,xs=np.where(st>.02); y0,y1,x0,x1=ys.min()-1,ys.max()+2,xs.min()-1,xs.max()+2; b,q=W[0][1],W[0][2]
-    fr=np.concatenate([white(w[0].copy())[y0:y1,x0:x1] for w in W],1); Image.fromarray((fr*255+.5).astype('u1'),'RGBA').save(OUT+'walk.webp',quality=86,alpha_quality=80,method=6); T['walk']=[round(b[0]+x0/q,1),round(b[2]+y0/q,1),round((x1-x0)/q,2),round((y1-y0)/q,2)]
+    fr=np.concatenate([(white(w[0].copy()) if w_=='walk' else w[0])[y0:y1,x0:x1] for w in W],1); Image.fromarray((fr*255+.5).astype('u1'),'RGBA').save(OUT+w_+'.webp',quality=86,alpha_quality=80,method=6); T[w_]=[round(b[0]+x0/q,1),round(b[2]+y0/q,1),round((x1-x0)/q,2),round((y1-y0)/q,2)]
 if os.path.exists(R+'snow.json'): # the hill: sheared level, one period plus a little, runs out into white below
     a,b,q,m=load('snow'); L=m['L']; o=2.0; w=round(L*o); ow=w+4; top,bot=228,436; h=round((bot-top)*o); X=np.arange(ow)/o; Y=top+np.arange(h)/o; XX,YY=np.meshgrid(X,Y); sx=(XX-b[0])*q-.5; sy=(YY-XX*S-b[1])*q-.5; pre=a.copy(); pre[...,:3]*=pre[...,3:]
     r=np.stack([MC(pre[...,i],[sy,sx],order=3,mode='nearest') for i in range(4)],-1); al=np.clip(r[...,3:],1e-3,1); r=np.concatenate([np.clip(r[...,:3]/al,0,1),np.clip(r[...,3:],0,1)],-1); r=white(r); d=YY-334; t=np.clip((d-14)/72,0,1); t=t*t*(3-2*t); r[...,:3]=r[...,:3]*(1-t[...,None])+t[...,None]; r[...,3]=np.where(d>-6,1-t,r[...,3])*np.where(d>-6,1,1)
     Image.fromarray((r*255+.5).astype('u1'),'RGBA').save(OUT+'snow.webp',quality=84,alpha_quality=80,method=6); T['snow']=[0,top,round(ow/o,1),bot-top]; T['_L']=round(L,1)
 # the table goes straight into rides.js
-L=T.pop('_L'); f='../../rides.js'; s=open(f).read(); it=[f"'{k}': {json.dumps(v)}" if '-' in k else f"{k}: {json.dumps(v)}" for k,v in T.items()]
-s=re.sub(r'const BOX = \{.*?\};',lambda m:'const BOX = {\n    '+',\n    '.join(', '.join(it[i:i+4]) for i in range(0,len(it),4))+' };',s,flags=re.S); s=re.sub(r'const HILL = [\d.]+',f'const HILL = {L}',s); open(f,'w').write(s)
+f='../../rides.js'; s=open(f).read(); L=T.pop('_L',None)
+for a,b in re.findall(r"'?([\w-]+)'?: (\[[^\]]*\])",re.search(r'const BOX = \{(.*?)\};',s,re.S)[1]): T.setdefault(a,json.loads(b)) # pictures that were not drawn this time keep their place
+it=[f"'{k}': {json.dumps(v)}" if '-' in k else f"{k}: {json.dumps(v)}" for k,v in T.items()]
+s=re.sub(r'const BOX = \{.*?\};',lambda m:'const BOX = {\n    '+',\n    '.join(', '.join(it[i:i+4]) for i in range(0,len(it),4))+' };',s,flags=re.S)
+if L: s=re.sub(r'const HILL = [\d.]+',f'const HILL = {L}',s)
+open(f,'w').write(s)
 print(sum(os.path.getsize(f) for f in glob.glob(OUT+'*'))//1024,'KB')

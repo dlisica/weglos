@@ -6,6 +6,6 @@
         <figure><svg data-ride="5" viewBox="0 0 164 112" preserveAspectRatio="xMinYMid" aria-hidden="true"></svg><figcaption>Besoffener Kapuziner <b>+900&nbsp;m</b></figcaption></figure>
       </div></div>
 <script>{
-for (const e of document.querySelectorAll('[data-ride]')) { const level = +e.dataset.ride; e.innerHTML = `<path d="M0 0H164V72L0 126.700Z" fill="${Weglos.SKY[Weglos.RIDES[level].sky]}"/><g transform="translate(78 -16) scale(.335)">${Weglos.scene(level, -240, 262, `<g transform="translate(158 -76) scale(1.05)">${level === 1 ? Weglos.fir(0) : Weglos.rock(0)}</g>`)}</g>`; }
+for (const e of document.querySelectorAll('[data-ride]')) { const level = +e.dataset.ride; e.innerHTML = `<path d="M0 0H164V72L0 126.700Z" fill="${Weglos.SKY[Weglos.RIDES[level].sky]}"/><g transform="translate(78 -16) scale(.335)">${Weglos.scene(level, -240, 262, `<g transform="translate(158 -76) scale(1.05)">${level === 1 ? Weglos.fir(0) : Weglos.rock(0)}</g>`, true, level === 1 ? 'g' : 'f')}</g>`; }
 }</script>
 </body></html>

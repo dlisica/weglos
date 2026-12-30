@@ -1,10 +1,12 @@
-<!-- @dsCard group="Scene" height=430 subtitle="One person for the whole round" -->
+<!-- @dsCard group="Scene" height=430 subtitle="Ferdl or Gitti, for the whole round" -->
 <!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Person</title><style>:root{--huge:72px;--question:21px;--name:24px;--text:17px}body{background:var(--snow)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:44px;padding:0 15px;border:0;border-radius:var(--corner);background:var(--quiet);color:var(--ink);font:600 16px var(--type);cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
 <div style="position:relative"><svg class="stage" style="height:430px" aria-hidden="true"></svg><div class="pick"></div></div>
 <script>{
 const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
 const fit = () => { const r = size(); stage.fit({ W: r.width, H: r.height, wide: false, g: 300 + Math.min(80, r.width * .12), gap: 290, mx: .42, ms: 1 }, 0); };
 stage.v.leave = 1; stage.paint('ice'); fit(); addEventListener('resize', fit); stage.place(700); stage.wait();
-for (const [t, f] of [['Tippen', 'key'], ['Nicht auf der Liste', 'jerk'], ['Zeit wird knapp', 'hurry']]) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => stage[f](); document.querySelector('.pick').append(b); }
+for (const [t, f] of [['Tippen', 'key'], ['Nicht auf der Liste', 'jerk'], ['Zeit wird knapp', 'hurry']]) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => stage[f]?.(); document.querySelector('.pick').append(b); }
+let who = 'f'; const other = document.createElement('button'); other.textContent = 'Gitti'; other.onclick = () => { other.textContent = Weglos.RIDERS[who].name; stage.rider(who = who === 'f' ? 'g' : 'f'); }; document.querySelector('.pick').append(other);
+const turn = document.createElement('button'); let n = 0; turn.textContent = 'Umdrehen'; turn.onclick = () => stage.pose(['wave', 'wait', 'wrong', 'top', null][n++ % 5]); document.querySelector('.pick').append(turn);
 }</script>
 </body></html>

@@ -20,8 +20,31 @@ h1,h2,p{margin:0;font-weight:inherit}
 button,input{font:inherit;color:inherit}
 .brand,.alt,.gain,.name,.lead,h2,strong,.sample b,.go,.quiet{font-family:var(--loud);font-weight:400}
 /* The person breathes while he waits. His feet stay where they are: 310 units below the rope */
-.person [data-still]{animation:breathe 2.8s ease-in-out infinite;transform-origin:0 310px}
+.person :is([data-still],[data-front]){animation:breathe 2.8s ease-in-out infinite;transform-origin:0 310px}
 @keyframes breathe{50%{transform:scaleY(.984)}}
+
+/* Who rides? Two people on the slope, their names in the snow. The one you tap comes forward and gets ready */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;width:100%}
+.who{display:flex;flex-direction:column;gap:4px;min-height:92px;padding:0;border:0;background:none;text-align:left;font-size:16px;line-height:1.28;cursor:pointer;transition:color .35s}
+.who span{text-wrap:balance}
+.who strong{font-size:32px;line-height:1;letter-spacing:-.02em}
+[data-pick=f] .who[data-who=g],[data-pick=g] .who[data-who=f]{color:var(--hint)}
+#choose .line{margin-top:16px;white-space:pre-line}
+.pair{position:absolute;inset:0;z-index:1;pointer-events:none;animation:appear .4s .1s both}
+.pair svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.pair g{transform:none}.pair svg>g{transform:scale(var(--k)) translateY(-310px)}
+.one{position:absolute;width:1px;height:1px;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.one::after{content:"";position:absolute;left:calc(var(--k)*-56px);top:calc(var(--k)*-225px);width:calc(var(--k)*112px);height:calc(var(--k)*230px);pointer-events:auto;cursor:pointer}
+.one .ready{visibility:hidden}
+[data-pick=f] .one[data-who=f],[data-pick=g] .one[data-who=g]{transform:scale(1.08);z-index:1}
+[data-pick=f] .one[data-who=g],[data-pick=g] .one[data-who=f]{transform:scale(.84)}
+[data-pick=f] [data-who=f] .ready,[data-pick=g] [data-who=g] .ready{visibility:visible}
+[data-pick=f] [data-who=f] .front,[data-pick=g] [data-who=g] .front{visibility:hidden}
+
+/* The rider beside the text: from behind the keyboard after a wrong try, in the snow at the end */
+.friend{position:absolute;left:0;right:0;top:0;height:100%;overflow:hidden;pointer-events:none;z-index:1}
+.friend svg{position:absolute;animation:rise .3s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rise{from{transform:translateY(120px)}}
 
 /* Text in the sky */
 .alt{font-size:28px;line-height:1.1;letter-spacing:-.01em}
@@ -65,12 +88,21 @@ button,input{font:inherit;color:inherit}
 .sample figure{margin:0}
 .sample svg{display:block;width:100%;max-height:min(13.4vh,150px);margin-bottom:6px}
 .sample b{display:block;font-size:1.25em}
-@media(max-height:700px){.sample svg{max-height:11.5vh}#start{--text:15.500px}#start .go{margin-top:14px;height:46px}}
+@media(max-height:700px){.sample svg{max-height:11.5vh}#start{--text:15.500px}#start .row{margin-top:14px}#start :is(.go,.quiet){height:46px}}
 .short .sample svg,.short.wide .sample{display:none} /* no room: the words alone, or on phones held sideways only the rule */
 .wide .sample{font-size:clamp(16px,2.35vh,24px);gap:0 24px;max-width:21em}
 h2#text{font-size:var(--question);line-height:1.18;letter-spacing:-.015em;text-wrap:balance}
 #end .name{font-size:var(--question);line-height:1.18;letter-spacing:-.01em;margin-top:13px}
-#end .line{margin-top:6px;min-height:2.64em}
+#end .line{margin-top:6px;min-height:2.64em;white-space:pre-line}
+#end :is(.name,.line){max-width:calc(100% - var(--friend,0px))}
+
+/* Coming back: the rider is waiting, with today's thing from the rucksack */
+.new,.back{display:grid;justify-items:start;width:100%}
+.bag{display:flex;align-items:center;gap:18px;margin-top:18px}
+.bag img{display:block;width:auto;height:min(88px,11vh);max-width:104px}
+.bag p{font-size:var(--text);line-height:1.32}
+.bag b,.bag span{display:block}.bag b{font-weight:600}
+#start .back .line{margin-top:6px}
 
 /* Buttons: a slab on two layers. Pressing pushes the layers together. .go is the step forward, .win the same step after a ride, .quiet the second choice */
 .go,.quiet,.send,.wide .view{--a:var(--rose);--b:var(--pale);position:relative;border:0;border-radius:var(--corner);background:var(--ink);color:var(--snow);box-shadow:0 var(--layer) 0 var(--a),0 calc(var(--layer)*2) 0 var(--b);margin-bottom:calc(var(--layer)*2);cursor:pointer;transition:transform .08s,box-shadow .08s}
@@ -99,6 +131,9 @@ section>.go,section>.row{margin-top:20px}
 .under{width:100%;min-height:50px;padding-top:8px;display:flex;align-items:center;gap:0 18px;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
 .notice{flex:1;white-space:normal;text-wrap:balance;line-height:1.15}
 .notice:empty,.notice:not(:empty)~span{display:none}
+.aside{display:block;font-weight:400}
+
+.cramped .aside{display:none}
 .wide:not(.short) .asks .notice{font-family:var(--loud);font-weight:400;line-height:1.18;letter-spacing:-.01em}
 .skip,#suggest>*{--layer:3px;height:36px;padding:0 14px;font:600 16px/1 var(--type)}
 .skip{margin-left:auto} /* the way out for a question he can't answer. It asks once before it does it */
@@ -115,6 +150,7 @@ section>.go,section>.row{margin-top:20px}
 .focus .under{flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
 .focus :not(.asks)>.under .notice:not(:empty)~span{display:block}
 .focus .notice{order:1;flex:0 0 100%;padding-top:12px}
+.focus.miffed .notice{padding-right:var(--bust)}
 .focus .asks .under{flex-wrap:nowrap;align-items:center}
 .focus .asks .notice{order:0;flex:1;padding:0}
 .focus #panel #ask{position:relative;animation-delay:.12s}
