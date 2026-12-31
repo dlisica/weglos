@@ -8,7 +8,7 @@ export interface Summit { name: string; alt: number; }
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
 export type Sky = 'red' | 'ice' | 'sun' | 'pale' | 'rose' | 'blue' | 'coral' | 'fog';
 export interface Ride { name: string; gain: number; sky: Sky; /** Stays on the snow and doesn't swing. */ on?: 'snow'; draw(on?: boolean, who?: Who): string; /** Name of its shadow picture. */ shade?: string; /** How far it reaches to the left and right of the rope point. */ span: [number, number]; }
-export interface Box { W: number; H: number; wide: boolean; /** Height of the snow at the left edge, in px from the top. */ g: number; /** Distance from snow to rope. Rides scale with it. */ gap: number; /** Where the rider stands, as a share of the width. Without it, nobody is there. */ mx?: number; /** Size of the rider, 1 is 211px with skis. */ ms?: number; /** Only sky and snow, for the choice of the rider. */ bare?: boolean; /** Show the whole mountain instead of the part around him. */ whole?: boolean; /** Size of the summits on the whole mountain, 1 is full size. */ crown?: number; /** Name the metres to go beside the next summit. */ tell?: boolean; /** Left edge and top of the text in the snow. Names of summits stay clear of it. */ text?: [number, number]; }
+export interface Box { W: number; H: number; wide: boolean; /** Height of the snow at the left edge, in px from the top. */ g: number; /** Distance from snow to rope. Rides scale with it. */ gap: number; /** Where the rider stands, as a share of the width. Without it, nobody is there. */ mx?: number; /** Size of the rider, 1 is 211px with skis. */ ms?: number; /** Only sky and snow, for the choice of the rider. */ bare?: boolean; /** Show the whole mountain instead of the part around him. */ whole?: boolean; /** Size of the summits on the whole mountain, 1 is full size. */ crown?: number; /** The start screen: the rope with the name, its height at the left edge in px and the size of the letters. */ name?: { y: number; k: number }; /** Name the metres to go beside the next summit. */ tell?: boolean; /** Left edge and top of the text in the snow. Names of summits stay clear of it. */ text?: [number, number]; }
 export interface Stage {
   fit(box: Box, ms?: number): void;
   paint(sky: Sky, ms?: number): void;
@@ -32,7 +32,8 @@ export interface Stage {
   finish(levels: Level[], spots: () => number[]): Promise<void>;
   /** Highlight one ride of the finished round, or -1 for all. */
   choose(i: number): void;
-  clear(): void;
+  /** Empty the scene for a new round. With stay the rider keeps standing in the valley. */
+  clear(stay?: boolean): void;
   skip(): void;
 }
 export const TOP: 3798;

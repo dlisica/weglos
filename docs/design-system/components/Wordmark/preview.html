@@ -1,9 +1,9 @@
-<!-- @dsCard group="Brand" height=420 subtitle="Six letters on the rope" -->
+<!-- @dsCard group="Brand" height=420 subtitle="Six letters in front of the mountain" -->
 <!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><title>Wordmark</title><style>:root{--huge:72px;--question:21px;--name:24px;--text:17px}body{background:var(--sky-red)}.demo{padding:24px;display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}.wide-col{width:min(342px,100%)}.pick{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pick button{height:44px;padding:0 15px;border:0;border-radius:var(--corner);background:var(--quiet);color:var(--ink);font:600 16px var(--type);cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--snow)}</style></head><body>
 <svg class="stage" style="height:420px" role="img" aria-label="weglos"></svg>
 <script>{
 const svg = document.querySelector('.stage'), stage = Weglos.stage(svg); const size = () => svg.getBoundingClientRect();
-const fit = () => { const r = size(), w = Math.min(r.width, 620); stage.fit({ W: r.width, H: r.height, wide: false, g: 385, gap: Math.min(225, 260 * r.width / 390) }, 0); };
+const fit = () => { const r = size(), wide = r.width > 600, k = wide ? Math.min(1, r.width * .47 / 390) : .84 * r.width / 390, y = wide ? 334 * k / 3 + 30 : r.width / 3 + 14, g = wide ? Math.min(395, 110 + r.width / 3) : 372, gap = 310 * (wide ? .2 : .2), crown = wide ? .6 : .75; stage.fit({ W: r.width, H: r.height, wide, g, gap, mx: .5, ms: gap / 310 * 1.3, whole: true, crown, name: { y, k }, room: wide ? 16 : 60 }, 0); };
 fit(); addEventListener('resize', fit); stage.hello(); svg.onclick = () => stage.gust();
 }</script>
 </body></html>

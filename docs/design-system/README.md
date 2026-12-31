@@ -6,11 +6,11 @@ weglos is a daily quiz in which rarer correct answers take you higher up the mou
 
 The whole screen is one rope, one slope and one colour, and everything on it is built from layers. Two people wait at the bottom, Ferdl and Gitti. The player chooses who rides, and each answer decides which ride picks them up.
 
-- **One rope.** It climbs 1 in 3 on every screen and never changes direction. The name, the rides and the finished round all hang on it. In a round it begins at the wooden valley station „Tal“ and ends on the peak of the Großglockner, and the same red and black wheel turns it around at both ends.
+- **One rope.** It climbs 1 in 3 on every screen and never changes direction. The rides and the finished round all hang on it. Only the name on the start screen has a rope of its own, in front of the mountain. In a round it begins at the wooden valley station „Tal“ and ends on the peak of the Großglockner, and the same red and black wheel turns it around at both ends.
 - **One slope.** The snow is where the text stands. There are no cards and no boxes.
 - **One colour.** The sky is a flat field, and each ride brings its own.
 - **Layers.** Trees, rocks, snow and letters are stacks of thin sheets. The same idea returns in the interface: a button is a slab on two coloured sheets, and the clock is 30 slices.
-- **One mountain.** Every place on the slope is a real altitude, from the valley to the Großglockner. The camera stays close to the rider, and one button shows the whole mountain.
+- **One mountain.** Every place on the slope is a real altitude, from the valley to the Großglockner. The start screen shows all of it, with the rider at the bottom and the goal at the top. In a round the camera stays close to the rider, and one button shows the whole mountain again.
 - **One rider.** Ferdl or Gitti waits on the slope while you type. The ride takes them as far up as your answer is worth, where they get off and wait again.
 
 ## Rides

@@ -48,7 +48,7 @@
   /* Layout: the text decides how much snow is needed, the rope takes the rest.
      On touch screens there is a second layout for writing (focus): the scene scrolls up and away, and only the question, the field and the keyboard are left. Without the keyboard the scene is back.
      Nobody tells a page that the keyboard is open. So it counts as open from the moment the field gets the focus, until the field loses it or the visible part of the page has grown back. */
-  const place = () => game.classList.contains('wide') ? .24 : phase === 'ask' && !names.length ? .62 : .45; // before the first ride there is room on the left for the valley station
+  const place = () => game.classList.contains('wide') ? .24 : phase === 'start' || (phase === 'ask' && !names.length) ? .62 : .45; // before the first ride there is room on the left for the valley station
   let rest = { size: .3, spots: [] }; // the result: how big the rides are and where they hang
   const spots = () => rest.spots.map(x => x / game.clientWidth);
   const above = new Map(), full = new Map(), vv = window.visualViewport; let laid = '', last = '', hung = 200, kb = false, shrunk = false; // kb: the keyboard is open. shrunk: we have seen it take its part of the page
@@ -58,29 +58,32 @@
   let hard = false, look = 0; const opens = () => { kb = finger.matches && !hard; shrunk = false; clearTimeout(look); if (kb && Math.min(game.clientWidth, game.clientHeight) >= 600) look = setTimeout(() => { if (!kb || shrunk || phase !== 'ask') return; hard = true; kb = false; fit(); }, 1200); };
   function fit(ms = 650) {
     const W = game.clientWidth, H = game.clientHeight, wide = W >= 600 && W / H > (W < 760 ? 1.5 : 1.15), focus = phase === 'ask' && kb, panel = $('panel'), chooses = phase === 'choose';
-    const seen = visible(W, H), far = whole && !focus && (phase === 'result' || phase === 'ask');
+    const seen = visible(W, H), home = phase === 'start', far = home || (whole && !focus && (phase === 'result' || phase === 'ask'));
     game.classList.toggle('wide', wide); game.classList.toggle('focus', focus); game.classList.toggle('short', H < 600); game.classList.toggle('cramped', focus && seen < 360); game.toggleAttribute('data-far', far);
     if (phase === 'end') { rest = line(levels, W, wide ? Math.min(W / 2300, H / 1300) : W / 1180, wide ? .035 : .015); const a = $('alt'); a.style.setProperty('--stop', '100px'); const room = wide ? W * .5 : W - 2 * panel.offsetLeft; a.style.setProperty('--stop', `${Math.min(100 * room / a.offsetWidth, wide ? H * .1 : Math.min(H * .056, 60)).toFixed(1)}px`); }
     if (phase === 'result') { const e = $('gain'); e.style.fontSize = ''; const room = panel.clientWidth / e.offsetWidth; if (room < 1) e.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(e).fontSize) * room)}px`; }
     game.style.setProperty('--friend', `${phase === 'end' ? Math.round(wide ? Math.min(W * .13, H * .26) : W * .29) : 0}px`); // room for the rider beside the text
     const x = panel.offsetLeft, tall = panel.offsetHeight, foot = wide ? Math.max(20, Math.min(96, H * .08)) : Math.max(18, Math.min(H * .034, 40)), air = wide ? Math.max(16, H * .04) : 22;
-    const g = focus ? -90 : Math.max(air + 60, H - foot - tall - air + x * SLOPE), top = focus ? (wide ? 34 : seen < 360 ? 44 : 68) : Math.max(8, g - x * SLOPE + air); // focus: the hill is just above the picture
+    let g = focus ? -90 : Math.max(air + 60, H - foot - tall - air + x * SLOPE); const aside = home && wide ? document.querySelector('.sample') : null; if (aside?.offsetHeight) g = Math.min(g, H - foot - aside.offsetHeight - air * .6 + (x + aside.offsetLeft) * SLOPE); // on wide screens the example stands in the snow to the left of the text
+    const top = focus ? (wide ? 34 : seen < 360 ? 44 : 68) : aside?.offsetHeight ? H - foot - tall : Math.max(8, g - x * SLOPE + air); // focus: the hill is just above the picture
     const key = [phase, focus, far, W, H, wide, Math.round(g), Math.round(top)].join(); if (key === laid) return; laid = key;
     panel.style.transition = ms && last === phase ? `top ${ms}ms cubic-bezier(.65,0,.35,1)` : 'none'; last = phase; panel.style.top = `${top}px`;
-    let crown = 0, lift = 0; // the whole mountain: how big the summits are, and how much higher the rope ends because of them
-    let gap; /* 118: on a small phone the station needs room below the altitude */ if (phase === 'start') gap = wide ? Math.min(160 * W * .6 / 390 + 16, .23 * W, g - W * .58 * SLOPE - 40) : Math.min(290 * W / 390, g - W * .86 * SLOPE - 36);
-    else if (phase === 'end') gap = HEIGHT * rest.size;
+    let crown = 0, lift = 0, name = null, over = 20; // the whole mountain: how big the summits are, and how much higher the rope ends because of them
+    let gap; /* 118: on a small phone the station needs room below the altitude */ if (home) { // the name hangs in front of the mountain, as big as the sky allows. The Großglockner stays under its rope
+      const k = wide ? Math.min(W * .47 / 390, H / 560) : Math.min(.84 * W / 390, H / 860); name = { k, y: wide ? W * .0215 * SLOPE + 334 * k * SLOPE + H * .05 : W * SLOPE + 14 }; over = Math.max(16, name.y - W * .9 * SLOPE + (wide ? 26 : 58 * k));
+    }
+    if (phase === 'end') gap = HEIGHT * rest.size;
     else if (chooses) gap = HEIGHT * (wide ? H / 690 : Math.min(W / 330, 1.9));
     else if (focus) gap = hung;
     else if (far) { // he, his ride and the station are small, so that the mountain is big
-      const size = wide ? Math.max(.15, Math.min(W / 6000, H / 3750, .34)) : Math.max(.135, Math.min(W / 2700, .27)); gap = HEIGHT * size;
-      crown = Math.max(wide ? .34 : .5, Math.min(wide ? Math.min(W / 1440, H / 860) : W / 560, 1.4, size + (g - gap - .9 * W * SLOPE - 20) / stage.RISE)); lift = stage.RISE * (crown - size);
+      const size = (home ? 1.4 : 1) * (wide ? Math.max(.15, Math.min(W / 6000, H / 3750, .34)) : Math.max(.135, Math.min(W / 2700, .27))); gap = HEIGHT * size;
+      crown = Math.max(wide ? .34 : .5, Math.min((wide ? Math.min(W / 1440, H / 860) : W / 560) * (home ? 1.45 : 1), 1.4, size + (g - gap - .9 * W * SLOPE - over) / stage.RISE)); lift = stage.RISE * (crown - size);
     }
     else gap = Math.min(g - place() * W * SLOPE - (wide ? H * (H < 600 ? .17 : names.length ? .245 : .25) : H < 600 ? (heights().at(-2) > 60 ? 80 : 128) : (names.length ? 118 : 138) + W * .1), HEIGHT * (wide ? H / 690 : Math.min(W / 388, 1.9)));
     if (phase !== 'end' && !far) gap = Math.max(50, gap); hung = gap; game.classList.toggle('high', (phase === 'end' || far ? g - gap - lift : g) - W * .92 * SLOPE < 90);
-    /* The person: in the middle of the scene. On the start screen he waits below the name */
-    const s = gap / HEIGHT, at = phase === 'start' ? (wide ? .69 : .8) : place(), size = phase === 'start' ? (wide ? Math.min(1.1, H / 900, (gap - 20) / 265) : Math.min((who ? .7 : .6) * W / 390, gap / 380)) : s;
-    stage.fit({ W, H, wide, g, gap, bare: chooses, mx: chooses ? null : at, ms: size, whole: far, crown, most: !wide && g - gap - lift - .9 * W * SLOPE < 70 ? (W - 88) / W : .9, tell: H < 600 && !far, text: [x, top] }, ms);
+    /* The person: in the middle of the scene. On the start screen small in the valley, but still big enough to be recognised */
+    const s = gap / HEIGHT, at = place(), size = home ? s * 1.3 : s;
+    stage.fit({ W, H, wide, g, gap, bare: chooses, mx: chooses ? null : at, ms: size, whole: far, crown, name, room: home ? over : undefined, most: !wide && !home && g - gap - lift - .9 * W * SLOPE < 70 ? (W - 88) / W : .9, tell: H < 600 && !far, text: [x, top] }, ms);
     const v = $('view'); v.hidden = focus || (phase !== 'ask' && phase !== 'result'); v.style.left = wide ? '' : `${W - 24 - 44}px`; v.style.top = wide ? '' : '18px'; v.setAttribute('aria-label', whole ? 'Näher heran' : 'Ganzen Berg zeigen'); $('word').textContent = whole ? 'Näher heran' : 'Ganzer Berg';
     if (chooses) { // both stand on the slope, facing the player, as big as the room under the headline allows
       const spots = wide ? [W * .155, W * .4] : [W * .25, W * .735], head = $('sky').offsetTop + $('alt').offsetHeight, k = Math.min(wide ? H / 520 : 1.5 * W / 390, (g - spots[1] * SLOPE - head - 6) / 234);
@@ -206,7 +209,7 @@
   }
   $('swap').onclick = () => { board(other()); greet(); };
 
-  function begin() { told = {}; turnedUp = 0; q = 0; whole = false; alt = 0; levels = []; names = []; gains = []; passes = []; stage.clear(); stage.put('alt', 0); ask(); }
+  function begin() { const stay = phase === 'start'; told = {}; turnedUp = 0; q = 0; whole = false; alt = 0; levels = []; names = []; gains = []; passes = []; stage.clear(stay); stage.put('alt', 0); ask(); }
   /* The example on the start screen: two answers and what they are worth, she on foot and he on the best ride */
   for (const e of document.querySelectorAll('[data-ride]')) { const level = +e.dataset.ride; e.innerHTML = `<path d="M0 0H164V72L0 126.700Z" fill="${SKY[RIDES[level].sky]}"/><g transform="translate(78 -16) scale(.335)">${Weglos.scene(level, -240, 262, `<g transform="translate(158 -76) scale(1.05)">${level === 1 ? Weglos.fir(0) : Weglos.rock(0)}</g>`, true, level === 1 ? 'g' : 'f')}</g>`; }
   if (who) greet(); else near('f');

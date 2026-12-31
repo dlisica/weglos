@@ -101,9 +101,11 @@ button,input{font:inherit;color:inherit}
 .sample figure{margin:0}
 .sample svg{display:block;width:100%;max-height:min(13.4vh,150px);margin-bottom:6px}
 .sample b{display:block;font-size:1.25em}
+@media(max-height:740px){#game:not(.wide) .sample svg{display:none}} /* the mountain needs the room more than the two pictures do */
 @media(max-height:700px){.sample svg{max-height:11.5vh}#start{--text:15.500px}#start .row{margin-top:14px}#start :is(.go,.quiet){height:46px}}
 .short .sample svg,.short.wide .sample{display:none} /* no room: the words alone, or on phones held sideways only the rule */
-.wide .sample{font-size:clamp(16px,2.35vh,24px);gap:0 24px;max-width:21em}
+.short:not(.wide) .new>.line{display:none} /* the mountain says it too, and the first question shows the speed bonus */
+.wide .sample{position:absolute;right:calc(100% + 4.5vw);bottom:0;width:26vw;margin:0;font-size:clamp(15px,min(2.35vh,1.32vw),24px);gap:0 24px;max-width:none}
 h2#text{font-size:var(--question);line-height:1.18;letter-spacing:-.015em;text-wrap:balance}
 #end .name{font-size:var(--question);line-height:1.18;letter-spacing:-.01em;margin-top:13px}
 #end .line{margin-top:6px;min-height:2.64em;white-space:pre-line}

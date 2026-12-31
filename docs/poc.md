@@ -129,9 +129,9 @@ The look is called Am Seil: one rope, one slope and one colour at a time, and ev
 
 | Screen | What it shows |
 | --- | --- |
-| Start | The six letters of weglos hanging on the rope, with the rider waiting below, what the game is, one example with a common and a rare answer, and the rules without percentages. The example question must never be in a round |
+| Start | The whole mountain: the rider small beside the valley station, the Großglockner at the top as the goal, and the six letters of weglos on a rope in front of it. Below that, what the game is, one example with a common and a rare answer, and the rules without percentages. The example question must never be in a round |
 | Choice | „Wer fährt heute?“ Both stand on the slope and face the player. The one who is tapped comes forward and gets ready, then the button „Mit Ferdl fahren“ or „Mit Gitti fahren“ appears. Asked once; the choice is kept on the device |
-| Coming back | The chosen rider waves, with today’s thing from the rucksack. One button starts, a quiet one switches to the other rider |
+| Coming back | The same mountain. The chosen rider waves from the valley, with today’s thing from the rucksack. One button starts, and the camera moves in on the rider. A quiet one switches to the other rider |
 | Question | The rider waiting at their altitude with the next summit ahead, question, answer line, a clock of 30 slices, the speed bonus counting down, the question number at the top left, such as „Frage 3/7“, and the button „Weiß nicht“ to skip |
 | Answer | The ride picking up the rider and the trip to the new altitude, about 5 seconds for every ride, so more metres mean a longer road and a faster ride, metres gained, how much of them came from speed, official answer, one dry remark about the rider and the next summit |
 | Missed or skipped question | An empty bar that passes without stopping. The rider stays there and turns to the player |
