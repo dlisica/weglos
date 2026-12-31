@@ -1,7 +1,7 @@
 // weglos POC: one round in the browser. Nothing is sent. The only thing kept on the phone is who rides, Ferdl or Gitti.
 {
   const SECONDS = 30, READ = 3, CONFIRM = 5, BONUS = 25; // READ: seconds to read before the clock starts. BONUS: highest speed bonus in percent
-  const { SUMMITS, TOP, RIDES, SKY, SLOPE, HEIGHT, metres, line, RIDERS, BAG, PERDU, SHARED } = window.Weglos, Q = window.QUESTIONS;
+  const { SUMMITS, TOP, RIDES, SKY, SLOPE, HEIGHT, metres, line, RIDERS, BAG, SHARED } = window.Weglos, Q = window.QUESTIONS;
   const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   /* Answer checking: exact name or alias first, then typos */
@@ -40,7 +40,7 @@
   /* The rider. The choice is kept on this device. Without storage (private window) the game simply asks again */
   const KEY = 'weglos.rider', kept = () => { try { const k = localStorage.getItem(KEY); return RIDERS[k] ? k : null; } catch { return null; } };
   let who = kept(), told = {}, turnedUp = 0; const other = () => who === 'f' ? 'g' : 'f';
-  const call = (k = who) => alt >= PERDU ? RIDERS[k].name : RIDERS[k].title, speak = (text, k = who) => text.replaceAll('{N}', call(k));
+  const speak = (text, k = who) => text.replaceAll('{N}', RIDERS[k].name);
   const line2 = (what, list) => { const n = told[what] = (told[what] ?? -1) + 1; return speak(list[n % list.length]); }; // the lines of a list in turn
   const near = k => { const e = document.querySelector('#view .near'); e.innerHTML = Weglos.art(k === 'g' ? 'g-still' : 'still'); e.setAttribute('viewBox', k === 'g' ? '-4 98 53 53' : '-2 106 48 48'); }; // the rider's head on the button that brings the camera back
   function board(k, keep = true) { who = k; stage.rider(k); Weglos.load(k); near(k); if (keep) try { localStorage.setItem(KEY, k); } catch { /* private window */ } }
@@ -123,7 +123,7 @@
 
   const upcoming = a => SUMMITS.find(s => s.alt > a), passed = a => SUMMITS.filter(s => s.alt <= a).at(-1);
   const to = s => `zum ${s.name.replace('Hoher', 'Hohen')}`;
-  function next(before = alt) { const n = upcoming(alt), p = passed(alt), fresh = p && p.alt > before; const far = n ? `${n.name}: noch ${metres(n.alt - alt)}` : ''; $('next').textContent = before < PERDU && alt >= PERDU ? `Ab ${metres(PERDU)} sind alle per Du.\n${RIDERS[who].perDu}` : fresh ? `${p.name} geschafft.\n${n ? line2('summit', RIDERS[who].summit) : ''}` : far; }
+  function next(before = alt) { const n = upcoming(alt), p = passed(alt), fresh = p && p.alt > before; const far = n ? `${n.name}: noch ${metres(n.alt - alt)}` : ''; $('next').textContent = fresh ? `${p.name} geschafft.\n${n ? line2('summit', RIDERS[who].summit) : ''}` : far; }
 
   const count = () => { $('count').textContent = `Frage ${q + 1}/${Q.length}`; $('count').setAttribute('aria-label', `Frage ${q + 1} von ${Q.length}`); };
   function ask(time = SECONDS + READ, typed = '', ms) {
@@ -152,7 +152,7 @@
   function settle(answer, pass = false) {
     if (phase !== 'ask') return; hold(); clearTimeout(grace); arm(false); field.blur(); const level = answer ? answer[1] : 0, before = alt, r = RIDES[level], fast = extra(level, left), gain = r.gain + fast;
     levels.push(level); names.push(answer ? answer[0] : ''); gains.push(gain); passes.push(pass); alt = Math.min(TOP, alt + gain); const me = RIDERS[who], says = pass && !answer ? line2('skipped', me.skipped) : line2(`says${level}`, me.says[level]), rare = level > 2 && !(turnedUp++ % 2); // rare: on every other good ride the one who stayed behind may turn up
-    $('gain').innerHTML = answer ? `<i>+</i>${metres(gain)}` : `${miss(levels.length - 1)}.`; $('on').classList.toggle('win', !!answer); $('fast').textContent = fast ? `davon ${metres(fast)} fürs Tempo` : answer ? '' : `Der Lift ist ohne ${alt >= PERDU ? me.name : me.after} gefahren.`; $('gain').classList.toggle('quietly', !answer); $('name').textContent = answer ? answer[0] : `Ihr bleibt auf ${metres(alt)}.`; $('level').textContent = answer ? `${r.name}. ${says}` : says;
+    $('gain').innerHTML = answer ? `<i>+</i>${metres(gain)}` : `${miss(levels.length - 1)}.`; $('on').classList.toggle('win', !!answer); $('fast').textContent = fast ? `davon ${metres(fast)} fürs Tempo` : answer ? '' : `Der Lift ist ohne ${me.name} gefahren.`; $('gain').classList.toggle('quietly', !answer); $('name').textContent = answer ? answer[0] : `Ihr bleibt auf ${metres(alt)}.`; $('level').textContent = answer ? `${r.name}. ${says}` : says;
     $('on').textContent = over() ? 'Zum Ergebnis' : 'Weiter'; if (r.gain) $('next').textContent = ''; show('result'); game.dataset.sky = r.sky; const round = levels, count = levels.length; stage.arrive(level, alt, { pose: pass ? 'wait' : 'wrong', guest: rare }).then(() => { if (phase === 'result' && levels === round && levels.length === count) next(before); }); $('on').focus({ preventScroll: true });
   }
 
@@ -178,13 +178,13 @@
     x.strokeStyle = ROPE; x.lineWidth = 5.6 * k; x.beginPath(); x.moveTo(-20, rope(-20)); x.lineTo(W + 20, rope(W + 20)); x.stroke();
     if (best) for (const n of parts(best, who)) stamp(x, n, mid, rope(mid), k); else { put('man-shade', mid, k); put(`${who}-wrong`, mid, k); }
     x.fillStyle = INK; const type = (font, space, text, left, base) => { x.font = font; if ('letterSpacing' in x) x.letterSpacing = `${space}px`; x.fillText(text, left, base); };
-    type(`54px ${LOUD}`, -.8, `${call()} und ich`, 72, 1182); type(`186px ${LOUD}`, -4.6, metres(alt), 66, 1344); type(`400 41px ${TYPE}`, 0, SHARED[best], 72, 1412); type(`46px ${LOUD}`, -1.4, 'weglos', 72, 1482);
+    type(`54px ${LOUD}`, -.8, `${RIDERS[who].name} und ich`, 72, 1182); type(`186px ${LOUD}`, -4.6, metres(alt), 66, 1344); type(`400 41px ${TYPE}`, 0, SHARED[best], 72, 1412); type(`46px ${LOUD}`, -1.4, 'weglos', 72, 1482);
     x.textAlign = 'right'; type(`600 38px ${TYPE}`, 0, alt >= TOP ? 'Schaffst du das auch?' : 'Kommst du weiter?', W - 72, 1480);
     return new Promise(done => c.toBlob(done, 'image/png'));
   }
   let file = null, url = '';
   $('share').onclick = async () => {
-    const b = $('share'); b.disabled = true; try { const blob = await picture(); file = new File([blob], 'weglos.png', { type: 'image/png' }); URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('picture').src = url; $('picture').alt = `${call()} und ich: ${metres(alt)}. ${SHARED[Math.max(...levels)]}`; } finally { b.disabled = false; }
+    const b = $('share'); b.disabled = true; try { const blob = await picture(); file = new File([blob], 'weglos.png', { type: 'image/png' }); URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('picture').src = url; $('picture').alt = `${RIDERS[who].name} und ich: ${metres(alt)}. ${SHARED[Math.max(...levels)]}`; } finally { b.disabled = false; }
     const can = !!navigator.canShare?.({ files: [file] }); $('send-card').hidden = !can; $('how').textContent = can ? 'Deine Antworten sind nicht drauf.' : finger.matches ? 'Bild lange drücken und sichern. Deine Antworten sind nicht drauf.' : 'Rechtsklick auf das Bild, dann sichern oder kopieren. Deine Antworten sind nicht drauf.'; $('card').showModal();
   };
   $('send-card').onclick = () => navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') { $('send-card').hidden = true; $('how').textContent = 'Teilen geht hier nicht. Bild lange drücken und sichern.'; } });
@@ -194,7 +194,7 @@
   let taken = null; const picks = [...document.querySelectorAll('.who')];
   $('pair').innerHTML = `<svg class="tree"><g>${Weglos.fir(0)}</g></svg><svg class="tree"><g>${Weglos.fir(2)}</g></svg>${['f', 'g'].map(k => `<div class="one" data-who="${k}"><svg><g>${Weglos.shade('man')}<g class="front">${Weglos.facing(k, 'front')}</g><g class="ready">${Weglos.facing(k, 'pick')}</g></g></svg></div>`).join('')}`;
   for (const b of picks) { const o = RIDERS[b.dataset.who]; b.append(el('strong', '', o.name), el('span', '', o.trait)); }
-  function take(k) { taken = k; game.dataset.pick = k ?? ''; for (const b of picks) b.setAttribute('aria-pressed', b.dataset.who === k); $('hint').textContent = k ? `${RIDERS[k].valley}\nPer Du seid ihr ab ${metres(PERDU)}.` : 'Du antwortest.\nEiner von den beiden muss fahren.'; $('ride').textContent = `Mit ${RIDERS[k ?? 'f'].name} fahren`; $('ride').style.visibility = k ? '' : 'hidden'; if (k) Weglos.load(k); }
+  function take(k) { taken = k; game.dataset.pick = k ?? ''; for (const b of picks) b.setAttribute('aria-pressed', b.dataset.who === k); $('hint').textContent = k ? `Du antwortest.\n${RIDERS[k].name} fährt.` : 'Du antwortest.\nEiner von den beiden muss fahren.'; $('ride').textContent = `Mit ${RIDERS[k ?? 'f'].name} fahren`; $('ride').style.visibility = k ? '' : 'hidden'; if (k) Weglos.load(k); }
   for (const e of [...picks, ...document.querySelectorAll('.one')]) e.addEventListener('click', () => take(e.dataset.who));
   function choose(ms) { take(null); $('alt').textContent = 'Wer fährt heute?'; $('next').textContent = ''; show('choose', ms); paint('ice'); }
   $('ride').onclick = () => { board(taken); begin(); };

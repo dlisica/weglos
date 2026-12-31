@@ -1,8 +1,8 @@
 /** 'f' is Ferdl, 'g' is Gitti. */
 export type Who = 'f' | 'g';
 export type Pose = 'front' | 'pick' | 'wait' | 'wrong' | 'top' | 'wave';
-/** {N} in a line stands for the name: the title below 1,000 m, the first name from there on. */
-export interface Rider { name: string; title: string; /** The title after „ohne“. */ after: string; trait: string; valley: string; bag: string; perDu: string; /** Remarks for each level, 0 to 5. */ says: string[][]; skipped: string[]; wrong: string[]; summit: string[]; end: string; valleyEnd: string; topEnd: string; /** Said about them when the other one rides. */ other: string; }
+/** {N} in a line stands for the name. */
+export interface Rider { name: string; trait: string; bag: string; /** Remarks for each level, 0 to 5. */ says: string[][]; skipped: string[]; wrong: string[]; summit: string[]; end: string; valleyEnd: string; topEnd: string; /** Said about them when the other one rides. */ other: string; }
 export interface Summit { name: string; alt: number; }
 /** 0 is a missed question, 1 to 5 are the rarity levels. */
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
@@ -47,8 +47,6 @@ export function person(phase?: number, who?: Who): string;
 /** The rider from the front, standing at (0, 310). */
 export function facing(who: Who, pose: Pose): string;
 export const RIDERS: Record<Who, Rider>;
-/** Altitude in metres from which everybody uses first names. */
-export const PERDU: number;
 /** What is in the rucksack, Sunday first: name of the picture without `bag-`, and its line. */
 export const BAG: [string, string][];
 /** The line on the picture to share, for the best level of the round. */

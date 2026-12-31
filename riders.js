@@ -1,10 +1,9 @@
 /* The two who ride for you, and everything the game says about them. All texts are drafts until an Austrian has read them.
-   {N}: their name. Below 1,000 m that is the title, from there on the first name, because up there everybody is per Du. {A}: the same after "ohne".
+   {N}: their name.
    The game takes the lines of a list in turn, so nothing repeats too soon. */
-Weglos.PERDU = 1000;
 Weglos.RIDERS = {
   f: {
-    name: 'Ferdl', title: 'Herr Ingenieur', after: 'Herrn Ingenieur', trait: 'Fährt lieber. Hat immer eine Jause mit.', valley: 'Im Tal heißt er noch Herr Ingenieur.', bag: 'Heute in seinem Rucksack', perDu: 'Herr Ingenieur heißt jetzt Ferdl.',
+    name: 'Ferdl', trait: 'Fährt lieber. Hat immer eine Jause mit.', bag: 'Heute in seinem Rucksack',
     says: [ // one list for each ride, from a missed question to the Materialseilbahn
       ['{N} sagt, es kommt eh noch einer.', '{N} hat es auch nicht gewusst. Er steht dazu.'],
       ['{N} fragt, wo da der Lift ist.', '{N} nennt das eine Anreise.', '{N} macht Pause. Zum dritten Mal.'],
@@ -19,7 +18,7 @@ Weglos.RIDERS = {
     end: '{N} findet, das reicht für heute.', valleyEnd: '{N} findet es im Tal auch schön.', topEnd: '{N} sucht den Lift hinunter.', other: '{N} sitzt schon beim Wirt.',
   },
   g: {
-    name: 'Gitti', title: 'Frau Magister', after: 'Frau Magister', trait: 'Geht lieber. Fährt trotzdem mit.', valley: 'Im Tal heißt sie noch Frau Magister.', bag: 'Heute in ihrem Rucksack', perDu: 'Frau Magister heißt jetzt Gitti.',
+    name: 'Gitti', trait: 'Geht lieber. Fährt trotzdem mit.', bag: 'Heute in ihrem Rucksack',
     says: [
       ['{N} sagt nichts. Das ist das Schlimme.', '{N} hat es gewusst. Sie sagt es dir später.'],
       ['{N} wollte eh gehen.', '{N} geht vor. Sie nennt es gemütlich.', '{N} sagt, der Weg ist eh kurz. Er ist nicht kurz.'],

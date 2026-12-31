@@ -1,6 +1,6 @@
 # weglos: POC plan and spec
 
-Status: 30 December 2026
+Status: 31 December 2026
 
 ## What the POC must prove
 
@@ -116,7 +116,6 @@ The player answers, but somebody else has to ride. Before the first round the pl
 | End of the round | Ferdl findet, das reicht für heute. | Gitti wäre noch weitergegangen. |
 
 - **Remarks:** each of them has 25 lines for rides, misses, wrong tries and summits, plus a few for the end. All are in [riders.js](../riders.js), and all are drafts until an Austrian has checked them.
-- **Per Du from 1,000 m:** on Austrian mountains people [say du from about 1,000 m](https://www.tirol.at/magazin/anrede). Below that the two are „Herr Ingenieur“ and „Frau Magister“, above it Ferdl and Gitti.
 - **The other one** turns up now and then, waves from the slope, and is mentioned at the end.
 - **The rucksack:** players who come back see what is in the rucksack today, one thing for each day of the week. It follows the calendar and counts nothing, so it is not a streak. It is still a small reason to come back, so keep it in mind when reading the return rate.
 

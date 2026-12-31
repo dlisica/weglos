@@ -41,7 +41,6 @@ The player chooses who rides, once, right after the first „Einsteigen“. The 
 
 | | Ferdl | Gitti |
 | --- | --- | --- |
-| In the valley | Herr Ingenieur | Frau Magister |
 | Character | Would rather ride. Always has a snack with him | Would rather walk. Rides along anyway |
 | Looks | Yellow hat with a bobble, moustache, green jacket, red rucksack, dark trousers | Bun, red headband, glacier glasses, cream jacket, blue rucksack, dark red trousers |
 | Gets ready | Pulls his hat down | Puts her glasses on |
@@ -49,7 +48,6 @@ The player chooses who rides, once, right after the first „Einsteigen“. The 
 | Skipped question | Eats a Semmel | Looks at her watch |
 | At the end | Raises a beer | Raises an arm |
 
-- **Per Du from 1,000 m.** On Austrian mountains people [say du from about 1,000 m](https://www.tirol.at/magazin/anrede). So every round starts with the titles, and the first ride that passes 1,000 m brings the first names. The start screens, where they introduce themselves, use the first names too.
 - **They never speak.** The narrator talks about them, in one short sentence. They have no speech bubbles and no dialect.
 - **They only react.** A wrong try, a missed question, a summit. Nothing moves while the player types. On a phone the rider looks up from behind the keyboard after a wrong try and is gone with the next letter. If fewer than 110px are free there, nobody comes.
 - **The other one turns up.** On every other good ride, from the Sessellift up, the one who stayed behind waves from the slope, if there is room beside the ride. The result screen says where they are now.
@@ -128,10 +126,9 @@ Write like a dry, friendly hut landlord: short, and never trying to be funny. Th
 | Start | Je seltener deine Antwort, desto höher kommst du. |
 | Choice | Wer fährt heute? |
 | Nobody chosen yet | Du antwortest. Einer von den beiden muss fahren. |
-| Gitti chosen | Im Tal heißt sie noch Frau Magister. Per Du seid ihr ab 1.000 m. |
+| Gitti chosen | Du antwortest. Gitti fährt. |
 | Coming back | Gitti steht schon da. |
 | Rucksack | Heute in ihrem Rucksack: Ein Glas Gurkerl. Fürs Gleichgewicht. |
-| Past 1,000 m | Ab 1.000 m sind alle per Du. Frau Magister heißt jetzt Gitti. |
 | Example | Zum Beispiel: Nenne eine Mehlspeise. |
 | Speed rule | Wer schneller ist, kommt noch höher. |
 | Reading time | Uhr startet gleich |
